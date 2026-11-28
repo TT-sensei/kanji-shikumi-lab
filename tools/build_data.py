@@ -18,7 +18,7 @@ KVG = "{http://kanjivg.tagaini.net}"
 Path("/tmp/kanjiapp").mkdir(exist_ok=True)
 Path("/tmp/kvg").mkdir(exist_ok=True)
 
-for fn in ("kanji-data.js", "kanjiExampleData_1.js", "kanjiExampleData_2.js", "kanjiExampleData_3.js"):
+for fn in ("kanji-data.js", "kanjiExampleData_1.js", "kanjiExampleData_2.js", "kanjiExampleData_3.js", "kanjiExampleData_4.js", "kanjiExampleData_5.js"):
     fp = Path("/tmp/kanjiapp") / fn
     if not fp.exists():
         urllib.request.urlretrieve(f"https://raw.githubusercontent.com/TT-sensei/kanjiapp/main/{fn}", fp)
@@ -72,12 +72,36 @@ for entry in packed3.split("|"):
     readings3[k] = {"on": on, "kun": kun}
     order3.append(k)
 examples3 = parse_examples("kanjiExampleData_3.js")
+packed4 = re.search(r'4:"([^"]+)"', src).group(1)
+readings4, order4 = {}, []
+for entry in packed4.split("|"):
+    k, r = entry.split(":", 1)
+    on, kun = [], []
+    for tok in r.split(","):
+        tok = tok.strip()
+        if tok:
+            (on if re.match(r'^[ァ-ヶー]', tok) else kun).append(tok)
+    readings4[k] = {"on": on, "kun": kun}
+    order4.append(k)
+examples4 = parse_examples("kanjiExampleData_4.js")
+packed5 = re.search(r'5:"([^"]+)"', src).group(1)
+readings5, order5 = {}, []
+for entry in packed5.split("|"):
+    k, r = entry.split(":", 1)
+    on, kun = [], []
+    for tok in r.split(","):
+        tok = tok.strip()
+        if tok:
+            (on if re.match(r'^[ァ-ヶー]', tok) else kun).append(tok)
+    readings5[k] = {"on": on, "kun": kun}
+    order5.append(k)
+examples5 = parse_examples("kanjiExampleData_5.js")
 
 kd = gzip.open(kd_gz, "rt", encoding="utf-8").read()
 info = {}
 for block in re.findall(r"<character>.*?</character>", kd, re.S):
     lit = re.search(r"<literal>(.)</literal>", block).group(1)
-    if lit in readings or lit in readings2 or lit in readings3:
+    if lit in readings or lit in readings2 or lit in readings3 or lit in readings4 or lit in readings5:
         rad = re.search(r'<rad_value rad_type="classical">(\d+)</rad_value>', block)
         st = re.search(r"<stroke_count>(\d+)</stroke_count>", block)
         info[lit] = {"radicalNo": int(rad.group(1)) if rad else None,
@@ -86,8 +110,15 @@ for block in re.findall(r"<character>.*?</character>", kd, re.S):
 def fetch_svg(ch):
     fn = f"{ord(ch):05x}.svg"
     p = Path("/tmp/kvg") / fn
-    if not p.exists():
-        urllib.request.urlretrieve(f"https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/{fn}", p)
+    for _try in range(3):
+        if p.exists() and p.stat().st_size > 100:
+            return p
+        try:
+            urllib.request.urlretrieve(f"https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/{fn}", p)
+        except Exception:
+            pass
+        if p.exists() and p.stat().st_size <= 100:
+            p.unlink()
     return p
 
 def group_paths(g):
@@ -447,7 +478,7 @@ def annotate_flat(root):
     rec(root)
     return counter[0]
 
-def align_parts(root, parts, alias=None):
+def align_parts(root, parts, alias=None, deep=False):
     """ユーザーの部品リストに一致するツリーノードの分割を探す。見つからなければ None。
     候補の優先順: 内部名が合うノード → 同名ノードの合体（囲みの枠など） → 名なしグループ → 浮いた画のまとまり。"""
     total = annotate_flat(root)
@@ -479,7 +510,7 @@ def align_parts(root, parts, alias=None):
             else:
                 if run:
                     tier4.append(run); run = []
-                if v["el"] is None:
+                if v["el"] is None or deep:
                     loose_runs(v)
         if run:
             tier4.append(run)
@@ -759,3 +790,190 @@ if _txt3.exists():
     _t3 = json.loads(_txt3.read_text(encoding="utf-8"))
     (_txt3.parent / "text3.js").write_text("window.KSL_TEXT3=" + json.dumps(_t3, ensure_ascii=False) + ";", encoding="utf-8")
 print("wrote kanji3.json", (OUT / "kanji3.json").stat().st_size, "bytes")
+
+
+# ================= 4・5年生 =================
+# 3年生と同じ方法（ユーザーの部品リストを正として照合）。部首表は4・5年で新たに要る分を追加。
+RADICAL_NAMES.update({20:"つつみがまえ",26:"ふしづえ",34:"ふゆがしら",54:"えんにょう",55:"にじゅうあし",
+    62:"ほこ",65:"しんよう",68:"とます",79:"るまた",81:"くらべる",83:"うじ",91:"かた",95:"げん",
+    122:"あみがしら",127:"らいすき",131:"しん",134:"うす",138:"こん",152:"いのこ",160:"しん",
+    175:"あらず",183:"とぶ",186:"かおり",198:"しか"})
+RADICAL_ELEMENT.update({20:"勹",26:"卩",34:"夂",54:"廴",55:"廾",62:"戈",65:"支",68:"斗",79:"殳",
+    81:"比",83:"氏",91:"片",95:"玄",122:"网",127:"耒",131:"臣",134:"臼",138:"艮",152:"豕",160:"辛",
+    175:"非",183:"飛",186:"香",198:"鹿"})
+RADICAL_VARIANTS.update({122:["罒","网"]})
+VARIANT_NAMES.update({"罒":"あみめ"})
+
+def load_user_draft(g):
+    d = (Path(__file__).resolve().parent.parent / "original" / f"chants{g}-user-draft.js").read_text(encoding="utf-8")
+    user = {}
+    for m in re.finditer(r'\["(.)",\[(.*?)\],"([^"]+)"\]', d):
+        ps = [x.strip().strip('"') for x in m.group(2).split(",") if x.strip()]
+        user[m.group(1)] = {"parts": ps, "chant": m.group(3)}
+    return user
+
+def build_grade(g, order, readings_g, examples_g, user, alias, splits, overrides):
+    records, unmatched = [], []
+    for ch in order:
+        tree = ET.parse(fetch_svg(ch))
+        sp = next(x for x in tree.getroot().iter(SVG + "g") if (x.get("id") or "").startswith("kvg:StrokePaths"))
+        root = parse_node(list(sp)[0])
+        uparts = user[ch]["parts"]
+        rad_idxs = radical_stroke_idxs(root)
+        counter = [0]
+        all_flat = node_flat(root, counter)
+        idx_of_d = {}
+        for i, d in all_flat:
+            idx_of_d.setdefault(d, i)
+        if ch in splits:
+            comps = [{"el": el, "label": lab, "pos": pos, "rad": False,
+                      "d": [all_flat[i][1] for i in idxs], "_idxs": list(idxs)}
+                     for el, lab, pos, idxs in splits[ch]]
+        elif not uparts:
+            comps = [{"el": ch, "label": ch, "pos": "", "rad": False, "d": [d for _, d in all_flat], "_idxs": [i for i, _ in all_flat]}]
+        else:
+            got = align_parts(root, uparts, alias)
+            if got is None:
+                unmatched.append(ch)
+                comps = merge_parts(raw_components(list(sp)[0], ch), ch)
+                for c in comps:
+                    c.pop("_grp", None); c.pop("part", None); c.pop("_bare", None)
+                    c.pop("_noel_grp", None); c.pop("_noel_pos", None)
+                    c["label"] = c["el"]
+                    c["_idxs"] = [idx_of_d.get(d, -1) for d in c["d"]]
+            else:
+                comps = [{"el": c["el"], "label": lab, "pos": c["pos"], "rad": False,
+                          "d": c["d"], "_idxs": c["idxs"]} for c, lab in zip(got, uparts)]
+        rno = info[ch]["radicalNo"]
+        targets = set(RADICAL_VARIANTS.get(rno, [])) | {RADICAL_ELEMENT.get(rno, "")}
+        rad_comp = None
+        for c in comps:
+            if c["el"] in targets or (rad_idxs and set(c["_idxs"]) == rad_idxs):
+                rad_comp = c
+                break
+        for c in comps:
+            c["rad"] = (c is rad_comp)
+            c.pop("_idxs", None)
+        if RADICAL_ELEMENT.get(rno) == ch or (len(comps) == 1 and rad_comp is not None):
+            radical_state = "whole"
+        elif rad_comp is not None:
+            radical_state = "part"
+        else:
+            radical_state = "name"
+        rname = RADICAL_NAMES.get(rno, "")
+        if rad_comp and rad_comp["el"] in VARIANT_NAMES:
+            rname = VARIANT_NAMES[rad_comp["el"]]
+        if rad_comp is None:
+            ptype = "そのほか"
+        elif rad_comp["pos"] == "bottom" and rad_comp["el"] not in ("儿", "龰", "灬", "心"):
+            ptype = "そのほか"
+        else:
+            ptype = POS_TYPE.get(rad_comp["pos"], "そのほか")
+        records.append({"kanji": ch, "grade": g, "on": readings_g[ch]["on"], "kun": readings_g[ch]["kun"],
+            "strokes": info[ch]["strokes"], "radicalNo": rno, "radicalName": rname,
+            "radicalPosType": ptype, "radicalState": radical_state,
+            "structure": overrides.get(ch, derive_structure(comps)),
+            "components": [{"el": c["el"], "label": c.get("label", c["el"]), "pos": c["pos"], "rad": bool(c["rad"]), "d": c["d"]} for c in comps],
+            "examples": examples_g.get(ch, [])})
+    print(f"G{g} structures:", Counter(r["structure"] for r in records))
+    print(f"G{g} comp counts:", Counter(len(r["components"]) for r in records))
+    print(f"G{g} radical states:", Counter(r["radicalState"] for r in records))
+    print(f"G{g} unmatched (fallback to KanjiVG top-level):", len(unmatched), unmatched)
+    print(f"G{g} empty radicalName:", [r["kanji"] for r in records if not r["radicalName"]])
+    for i, r in enumerate(records):
+        if r["radicalState"] == "whole" and len(r["components"]) > 1:
+            for c in r["components"]:
+                c["rad"] = False
+        r["group"] = min(4, i * 4 // len(records) + 1)
+    (OUT / f"kanji{g}.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / f"kanji{g}.js").write_text(f"window.KSL_G{g}=" + json.dumps(records, ensure_ascii=False) + ";", encoding="utf-8")
+    txtp = Path(__file__).resolve().parent.parent / "original" / f"text{g}.json"
+    if txtp.exists():
+        t = json.loads(txtp.read_text(encoding="utf-8"))
+        (txtp.parent / f"text{g}.js").write_text(f"window.KSL_TEXT{g}=" + json.dumps(t, ensure_ascii=False) + ";", encoding="utf-8")
+    print(f"wrote kanji{g}.json", (OUT / f"kanji{g}.json").stat().st_size, "bytes")
+    return records
+
+USER4 = load_user_draft(4)
+USER5 = load_user_draft(5)
+ALIAS4 = dict(ALIAS3)
+ALIAS4.update({"丰": ["龶"], "西": ["覀"], "夫": ["天"]})
+ALIAS4["ソ"] = list(ALIAS4.get("ソ", [])) + ["关"]
+ALIAS5 = dict(ALIAS4)
+ALIAS5.update({"犭": ["⺨"]})
+# 㑒（ケン）の部品: ユーザー案「人・口・口」は画が合わない（実際は人・一・口・人）ため、
+# 歯と同じ扱いでタイルできる形に直す。唱え歌は元のまま（報告する判断）。
+USER4["験"]["parts"] = ["馬", "人", "一", "口", "人"]
+USER5["険"]["parts"] = ["阝", "人", "一", "口", "人"]
+USER5["検"]["parts"] = ["木", "人", "一", "口", "人"]
+STROKE_SPLITS4 = {
+    "塩": [("土","土","left",[0,1,2]), ("丿","ノ","",[3]), ("一","一","",[4]), ("口","口","",[5,6,7]), ("皿","皿","bottom",[8,9,10,11,12])],
+    "岡": [("冂","冂","kamae",[3,4]), ("乂","メ","",[0,1]), ("丶","丶","",[2]), ("山","山","",[5,6,7])],
+    "潟": [("氵","氵","left",[0,1,2]), ("臼","臼","",[3,4,5,6,7,8]), ("勹","冖","",[9,10]), ("灬","灬","bottom",[11,12,13,14])],
+    "観": [("𠂉","又","",[0,1,2]), ("隹","隹","",[3,4,5,6,7,8,9,10]), ("見","見","right",[11,12,13,14,15,16,17])],
+    "希": [("乂","メ","top",[0,1]), ("布","ナ","",[2,3]), ("巾","巾","bottom",[4,5,6])],
+    "旗": [("方","方","left",[0,1,2,3]), ("丿","ノ","",[4]), ("一","一","",[5]), ("其","其","right",[6,7,8,9,10,11,12,13])],
+    "器": [("口","口","",[0,1,2]), ("口","口","",[3,4,5]), ("大","犬","",[6,7,8]), ("口","口","",[9,10,11]), ("口","口","",[12,13,14])],
+    "挙": [("⺍","ツ","top",[0,1,2]), ("与","与","",[3,4,5]), ("手","手","bottom",[6,7,8,9])],
+    "極": [("木","木","left",[0,1,2,3]), ("了","了","",[4,5]), ("口","口","",[6,7,8]), ("又","又","",[9,10]), ("一","一","bottom",[11])],
+    "欠": [("丿","ノ","top",[0]), ("一","一","",[1]), ("人","人","bottom",[2,3])],
+    "候": [("亻","イ","left",[0,1]), ("丨","丨","",[2]), ("丿","ノ","",[3]), ("一","一","",[4]), ("矢","矢","right",[5,6,7,8,9])],
+    "残": [("一","一","",[0]), ("夕","夕","",[1,2,3]), ("二","二","",[4,5]), ("戈","戈","right",[6,7,8,9])],
+    "周": [("冂","冂","kamae",[0,1]), ("士","土","",[2,3,4]), ("口","口","bottom",[5,6,7])],
+    "焼": [("火","火","left",[0,1,2,3]), ("土","土","",[4,5,6]), ("土","土","",[7,8,9]), ("儿","ル","bottom",[10,11])],
+    "井": [("二","二","",[0,1]), ("丿","ノ","",[2]), ("丨","丨","",[3])],
+    "節": [("竹","竹","top",[0,1,2,3,4,5]), ("艮","皀","",[6,7,8,9,10]), ("卩","卩","right",[11,12])],
+    "浅": [("氵","氵","left",[0,1,2]), ("二","二","",[3,4]), ("戈","戈","right",[5,6,7,8])],
+    "戦": [("⺍","ツ","top",[0,1,2]), ("日","日","",[3,4,5,6]), ("十","十","",[7,8]), ("戈","戈","right",[9,10,11,12])],
+    "帯": [("丗","廿","top",[0,1,2,3,4]), ("冖","冖","",[5,6]), ("巾","巾","bottom",[7,8,9])],
+    "徳": [("彳","彳","left",[0,1,2]), ("十","十","",[3,4]), ("罒","四","",[5,6,7,8,9]), ("心","心","bottom",[10,11,12,13])],
+    "熱": [("土","土","",[0,1,2]), ("儿","ハ","",[3,4]), ("土","土","",[5,6,7]), ("丸","丸","right",[8,9,10]), ("灬","灬","bottom",[11,12,13,14])],
+    "不": [("一","一","top",[0]), ("小","小","bottom",[1,2,3])],
+    "夫": [("二","二","top",[0,1]), ("大","人","bottom",[2,3])],
+    "別": [("口","口","",[0,1,2]), ("勹","力","",[3,4]), ("刂","リ","right",[5,6])],
+    "便": [("亻","イ","left",[0,1]), ("一","一","",[2]), ("日","日","",[3,4,5,6]), ("乂","メ","",[7,8])],
+    "勇": [("マ","マ","top",[0,1]), ("田","用","",[2,3,4,5,6]), ("力","力","bottom",[7,8])],
+    "陸": [("⻖","阝","left",[0,1,2]), ("土","土","",[3,4,5]), ("儿","ハ","",[6,7]), ("土","土","bottom",[8,9,10])],
+    "縄": [("糸","糸","left",[0,1,2,3,4,5]), ("日","口","",[7,8,9,10]), ("虫","虫","right",[6,11,12,13,14])],
+    "媛": [("女","女","left",[0,1,2]), ("爫","爫","top",[3,4,5,6]), ("一","一","",[7]), ("友","友","right",[8,9,10,11])],
+}
+STROKE_SPLITS5 = {
+    "過": [("⻌","辶","nyo",[9,10,11]), ("咼","冎","",[0,1,2,3,4,5]), ("口","口","",[6,7,8])],
+    "快": [("忄","忄","left",[0,1,2]), ("𠂉","コ","",[3]), ("大","人","right",[4,5,6])],
+    "喜": [("士","士","top",[0,1,2]), ("口","口","",[3,4,5]), ("一","一","",[8]), ("丷","ハ","",[6,7]), ("口","口","bottom",[9,10,11])],
+    "型": [("二","二","",[0,1]), ("丿","ノ","",[2]), ("十","丨","",[3]), ("刂","リ","right",[4,5]), ("土","土","bottom",[6,7,8])],
+    "減": [("氵","氵","left",[0,1,2]), ("戊","戊","",[3,4,9,10,11]), ("一","一","",[5]), ("口","口","",[6,7,8])],
+    "構": [("木","木","left",[0,1,2,3]), ("井","井","",[4,5,6,7]), ("再","再","right",[8,9,10,11,12,13])],
+    "講": [("言","言","left",[0,1,2,3,4,5,6]), ("井","井","",[7,8,9,10]), ("再","再","right",[11,12,13,14,15,16])],
+    "興": [("臼","臼","top",[0,1,2,3,4,11,12,13]), ("同","同","",[5,6,7,8,9,10]), ("八","ハ","bottom",[14,15])],
+    "妻": [("十","十","top",[0,1]), ("⺕","ヨ","",[2,3,4]), ("女","女","bottom",[5,6,7])],
+    "士": [("十","十","top",[0,1]), ("一","一","bottom",[2])],
+    "舎": [("人","人","top",[0,1]), ("士","千","",[2,3,4]), ("口","口","bottom",[5,6,7])],
+    "序": [("广","广","tare",[0,1,2]), ("マ","マ","",[3,4]), ("了","一","",[5]), ("亅","亅","bottom",[6])],
+    "賞": [("⺌","ツ","top",[0,1,2]), ("冂","冖","",[3,4]), ("口","口","",[5,6,7]), ("貝","貝","bottom",[8,9,10,11,12,13,14])],
+    "状": [("⺦","爿","left",[0,1,2]), ("犬","犬","right",[3,4,5,6])],
+    "制": [("丿","ノ","",[0]), ("一","一","",[1]), ("一","一","",[2]), ("巾","巾","",[3,4,5]), ("刂","リ","right",[6,7])],
+    "勢": [("土","土","",[0,1,2]), ("儿","ハ","",[3,4]), ("土","土","",[5,6,7]), ("丸","丸","right",[8,9,10]), ("力","力","bottom",[11,12])],
+    "毒": [("龶","土","top",[0,1,2,3]), ("毋","母","bottom",[4,5,6,7])],
+    "適": [("⻌","辶","nyo",[11,12,13]), ("啇","商","",[0,1,2,3,4,5,6,7,8,9,10])],
+    "犯": [("⺨","犭","left",[0,1,2]), ("㔾","卩","right",[3,4])],
+    "判": [("半","ソ","left",[0,1]), ("二","二","",[2,3]), ("丨","丨","",[4]), ("刂","リ","right",[5,6])],
+    "費": [("弓","弓","top",[0,1,2]), ("丿","丨","",[3]), ("丨","丨","",[4]), ("貝","貝","bottom",[5,6,7,8,9,10,11])],
+    "非": [("丨","丨","left",[0]), ("三","三","",[1,2,3]), ("丨","丨","right",[4]), ("三","三","",[5,6,7])],
+    "備": [("亻","イ","left",[0,1]), ("艹","艹","",[2,3,4]), ("一","一","",[5]), ("用","用","",[7,8,9,10,11]), ("丿","ノ","",[6])],
+    "評": [("言","言","left",[0,1,2,3,4,5,6]), ("平","ソ","",[7,8]), ("干","干","right",[9,10,11])],
+    "復": [("彳","彳","left",[0,1,2]), ("丿","ノ","",[3]), ("一","一","",[4]), ("日","日","",[5,6,7,8]), ("夂","夂","bottom",[9,10,11])],
+    "複": [("衤","衤","left",[0,1,2,3,4]), ("丿","ノ","",[5]), ("一","一","",[6]), ("日","日","",[7,8,9,10]), ("夂","夂","bottom",[11,12,13])],
+    "領": [("人","人","",[0,1]), ("一","一","",[2]), ("卩","マ","",[3,4]), ("頁","頁","right",[5,6,7,8,9,10,11,12,13])],
+    "率": [("亠","亠","top",[0,1,2,3]), ("幺","幺","",[4,5,6]), ("丷","ソ","",[7]), ("丷","ソ","",[8]), ("十","十","bottom",[9,10])],
+    "営": [("⺍","ツ","top",[0,1,2]), ("冖","冖","",[3,4]), ("口","口","",[5,6,7]), ("丿","丨","",[8]), ("口","口","bottom",[9,10,11])],
+    "演": [("氵","氵","left",[0,1,2]), ("宀","宀","top",[3,4,5]), ("一","一","",[6]), ("由","由","",[7,8,9,10,11]), ("八","ハ","bottom",[12,13])],
+    "輸": [("車","車","left",[0,1,2,3,4,5,6]), ("入","人","top",[7,8]), ("一","一","",[9]), ("月","月","",[10,11,12,13]), ("刂","リ","right",[14,15])],
+    "似": [("亻","イ","left",[0,1]), ("レ","レ","",[2,3]), ("丶","丶","",[4]), ("人","人","right",[5,6])],
+    "増": [("土","土","left",[0,1,2]), ("丷","ソ","",[3,4]), ("田","田","",[5,6,7,8,9]), ("日","日","bottom",[10,11,12,13])],
+    "潔": [("氵","氵","left",[0,1,2]), ("丰","丰","",[3,4,5,6]), ("刀","刀","",[7,8]), ("糸","糸","bottom",[9,10,11,12,13,14])],
+}
+STRUCT_OVERRIDES4 = {}
+STRUCT_OVERRIDES5 = {}
+records4 = build_grade(4, order4, readings4, examples4, USER4, ALIAS4, STROKE_SPLITS4, STRUCT_OVERRIDES4)
+records5 = build_grade(5, order5, readings5, examples5, USER5, ALIAS5, STROKE_SPLITS5, STRUCT_OVERRIDES5)
