@@ -425,6 +425,16 @@ for _i, _r in enumerate(records):
         for _c in _r["components"]:
             _c["rad"] = False
     _r["group"] = min(4, _i * 4 // len(records) + 1)
+def fix_nikuzuki(recs):
+    # 肉(130)が部首でパーツとして見える漢字では、月形パーツの表示名と部首名を「にくづき」にする（学校の教え方に合わせる）
+    for r in recs:
+        if r["radicalNo"] == 130 and r["radicalState"] == "part":
+            for c in r["components"]:
+                if c["rad"]:
+                    c["label"] = "にくづき"
+            r["radicalName"] = "にくづき"
+
+fix_nikuzuki(records)
 (OUT / "kanji1.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
 (OUT / "radicals.json").write_text(json.dumps(RADICAL_NAMES, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote kanji1.json", (OUT / "kanji1.json").stat().st_size, "bytes")
@@ -666,6 +676,7 @@ for _i, _r in enumerate(records2):
         for _c in _r["components"]:
             _c["rad"] = False
     _r["group"] = min(4, _i * 4 // len(records2) + 1)
+fix_nikuzuki(records2)
 (OUT / "kanji2.json").write_text(json.dumps(records2, ensure_ascii=False, indent=1), encoding="utf-8")
 (OUT / "kanji2.js").write_text("window.KSL_G2=" + json.dumps(records2, ensure_ascii=False) + ";", encoding="utf-8")
 _txt2 = Path(__file__).resolve().parent.parent / "original" / "text2.json"
@@ -795,6 +806,7 @@ for _i, _r in enumerate(records3):
         for _c in _r["components"]:
             _c["rad"] = False
     _r["group"] = min(4, _i * 4 // len(records3) + 1)
+fix_nikuzuki(records3)
 (OUT / "kanji3.json").write_text(json.dumps(records3, ensure_ascii=False, indent=1), encoding="utf-8")
 (OUT / "kanji3.js").write_text("window.KSL_G3=" + json.dumps(records3, ensure_ascii=False) + ";", encoding="utf-8")
 _txt3 = Path(__file__).resolve().parent.parent / "original" / "text3.json"
@@ -897,6 +909,7 @@ def build_grade(g, order, readings_g, examples_g, user, alias, splits, overrides
             for c in r["components"]:
                 c["rad"] = False
         r["group"] = min(4, i * 4 // len(records) + 1)
+    fix_nikuzuki(records)
     (OUT / f"kanji{g}.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / f"kanji{g}.js").write_text(f"window.KSL_G{g}=" + json.dumps(records, ensure_ascii=False) + ";", encoding="utf-8")
     txtp = Path(__file__).resolve().parent.parent / "original" / f"text{g}.json"

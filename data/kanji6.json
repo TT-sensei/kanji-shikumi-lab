@@ -153,7 +153,7 @@
   "kun": [],
   "strokes": 9,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "そのほか",
   "radicalState": "part",
   "structure": "vertical",
@@ -173,7 +173,7 @@
    },
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "bottom",
     "rad": true,
     "d": [
@@ -1832,14 +1832,14 @@
   ],
   "strokes": 10,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "へん",
   "radicalState": "part",
   "structure": "enclose",
   "components": [
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "left",
     "rad": true,
     "d": [
@@ -8012,14 +8012,14 @@
   "kun": [],
   "strokes": 19,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "へん",
   "radicalState": "part",
   "structure": "horizontal",
   "components": [
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "left",
     "rad": true,
     "d": [
@@ -9060,14 +9060,14 @@
   ],
   "strokes": 13,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "へん",
   "radicalState": "part",
   "structure": "vertical",
   "components": [
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "left",
     "rad": true,
     "d": [
@@ -10140,14 +10140,14 @@
   "kun": [],
   "strokes": 11,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "へん",
   "radicalState": "part",
   "structure": "vertical",
   "components": [
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "left",
     "rad": true,
     "d": [
@@ -10325,7 +10325,7 @@
   ],
   "strokes": 9,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "そのほか",
   "radicalState": "part",
   "structure": "vertical",
@@ -10345,7 +10345,7 @@
    },
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "bottom",
     "rad": true,
     "d": [
@@ -10384,14 +10384,14 @@
   "kun": [],
   "strokes": 9,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "へん",
   "radicalState": "part",
   "structure": "vertical",
   "components": [
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "left",
     "rad": true,
     "d": [
@@ -10907,14 +10907,14 @@
   ],
   "strokes": 13,
   "radicalNo": 130,
-  "radicalName": "にく",
+  "radicalName": "にくづき",
   "radicalPosType": "へん",
   "radicalState": "part",
   "structure": "horizontal",
   "components": [
    {
     "el": "月",
-    "label": "月",
+    "label": "にくづき",
     "pos": "left",
     "rad": true,
     "d": [
