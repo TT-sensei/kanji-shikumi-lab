@@ -1,7 +1,7 @@
 "use strict";
-/* 漢字のしくみラボ（仮称） プロトタイプ: 1〜5年生 835字 */
-const GRADE_DATA = {1: window.KSL_G1 || [], 2: window.KSL_G2 || [], 3: window.KSL_G3 || [], 4: window.KSL_G4 || [], 5: window.KSL_G5 || []};
-const GRADE_TEXT = {1: window.KSL_TEXT || {}, 2: window.KSL_TEXT2 || {}, 3: window.KSL_TEXT3 || {}, 4: window.KSL_TEXT4 || {}, 5: window.KSL_TEXT5 || {}};
+/* 漢字のしくみラボ（仮称） プロトタイプ: 全学年 1026字 */
+const GRADE_DATA = {1: window.KSL_G1 || [], 2: window.KSL_G2 || [], 3: window.KSL_G3 || [], 4: window.KSL_G4 || [], 5: window.KSL_G5 || [], 6: window.KSL_G6 || []};
+const GRADE_TEXT = {1: window.KSL_TEXT || {}, 2: window.KSL_TEXT2 || {}, 3: window.KSL_TEXT3 || {}, 4: window.KSL_TEXT4 || {}, 5: window.KSL_TEXT5 || {}, 6: window.KSL_TEXT6 || {}};
 let curGrade = 1;
 let DATA = GRADE_DATA[1];
 let TEXT = GRADE_TEXT[1];
@@ -226,7 +226,7 @@ function partLinkTarget(c, selfKanji){
   // 部品そのものが 学習する漢字（1・2年生）なら、その字へのリンクを返す
   for(const cand of [c.el, labelOf(c)]){
     if(!cand || cand === selfKanji) continue;
-    for(const gr of [1, 2, 3, 4, 5]){
+    for(const gr of [1, 2, 3, 4, 5, 6]){
       if(GRADE_DATA[gr].some(r => r.kanji === cand)) return {kanji: cand, grade: gr};
     }
   }
