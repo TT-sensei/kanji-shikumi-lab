@@ -523,7 +523,7 @@ function playKumitate(rec, opts){
     <div id="judgeArea"><button class="bigbtn" id="btnJudge" disabled>できた！</button></div>`;
   renderAll();
   document.getElementById("btnJudge").addEventListener("click", () => {
-    const allOk = placed.every((p, i) => p && p.key === own[i].key);
+    const allOk = placed.every((p, i) => p && p.id === own[i].id);
     if(isTest){ testJudge(rec, allOk); return; }
     if(allOk){
       setSt(rec.kanji, "k");
@@ -537,7 +537,7 @@ function playKumitate(rec, opts){
       sndBad(); setGuide("think", "うーん、ちがう パーツが あるみたい。赤い わくと、場所を 見直してみよう。");
       if(!store.mistakes.includes(rec.kanji)){ store.mistakes.push(rec.kanji); saveStore(); }
       document.querySelectorAll(".slot2").forEach((s, i) => {
-        if(placed[i] && placed[i].key !== own[i].key) s.classList.add("badslot");
+        if(placed[i] && placed[i].id !== own[i].id) s.classList.add("badslot");
       });
       document.getElementById("judgeArea").insertAdjacentHTML("beforeend", `<div class="result-bad">ちがう パーツが あるよ。赤い わくを 見直してね。</div>`);
       setTimeout(() => { const rb = document.querySelector(".result-bad"); if(rb) rb.remove(); }, 2600);
@@ -560,45 +560,101 @@ function playKozo(rec){
       stage.innerHTML = svgKanji(rec, {colored:true}) + `<div class="ib-sub">${esc(formulaOf(rec))}</div>`;
       document.getElementById("kozoResult").innerHTML = finishPanel(
         `<div class="result-good">せいかい！「${rec.kanji}」は ${STRUCT_JA[rec.structure]} の つくり。</div>
+         <div class="info-box"><div class="ib-sub">${structureReason(rec)}</div></div>
          <div class="info-box"><div class="ib-sub">${esc(explOf(rec) || formulaOf(rec))}</div></div>`);
       wireFinish();
       document.getElementById("playProgress").textContent = `こうぞう ${modeCount("kozo")} / ${DATA.length}`;
     } else {
-      b.classList.add("wrong"); b.disabled = true; sndBad(); setGuide("think", "うーん、ちがうみたい。形を もう一度 見てみよう。");
+      b.classList.add("wrong"); b.disabled = true; sndBad(); setGuide("think", "うーん、ちがうみたい。" + structureReason(rec));
       setTimeout(() => b.classList.remove("wrong"), 350);
     }
   }));
+}
+
+/* ---------- 構造の理由 ---------- */
+function structureReason(rec){
+  const cs = rec.components;
+  const nm = i => esc(labelOf(cs[i]));
+  if(rec.structure === "horizontal" && cs.length >= 2)
+    return `ひだりに「${nm(0)}」、みぎに「${nm(cs.length - 1)}」が 並んでいるね。左と 右に 分かれる つくりだよ。`;
+  if(rec.structure === "vertical" && cs.length >= 2)
+    return `うえに「${nm(0)}」、したに「${nm(cs.length - 1)}」が 重なっているね。上と 下に 分かれる つくりだよ。`;
+  if(rec.structure === "enclose" && cs.length >= 1){
+    const p0 = cs[0].pos;
+    if(p0 === "nyo") return `「${nm(0)}」が 左と 下から 包んでいるね。囲み・かまえの つくりだよ。`;
+    if(p0 === "tare") return `「${nm(0)}」が 上から かぶさっているね。囲み・かまえの つくりだよ。`;
+    return `「${nm(0)}」が 周りを 囲んでいるね。囲み・かまえの つくりだよ。`;
+  }
+  if(rec.structure === "single") return "一つの パーツだけで できているね。";
+  return "パーツが 入り組んで 組み合わさっているね。";
 }
 
 /* ---------- 部首 ---------- */
 function playBushu(rec){
   const stage = document.getElementById("playStage");
   const panel = document.getElementById("playPanel");
-  stage.innerHTML = svgKanji(rec, {}) + `<div class="ib-sub">この 漢字の 部首は どれかな？</div>`;
-  const names = [...new Set(DATA.map(r => r.radicalName).filter(Boolean))].filter(n => n !== rec.radicalName);
-  const opts = shuffle([rec.radicalName].concat(shuffle(names).slice(0, 3)));
-  panel.innerHTML = `<div class="opt-grid">${opts.map(n =>
-    `<button class="optbtn" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>${chantBox(rec, false)}<div id="bushuResult"></div>`;
-  panel.querySelectorAll(".optbtn").forEach(b => b.addEventListener("click", () => {
-    if(b.dataset.n === rec.radicalName){
-      b.classList.add("correct"); sndGood(); setGuide("happy", "せいかい！ 部首が 分かったね。");
-      panel.querySelectorAll(".optbtn").forEach(x => x.disabled = true);
-      setSt(rec.kanji, "r");
-      const stateNote = rec.radicalState === "whole" ? "この字は、字 そのものが 部首だよ"
-        : rec.radicalState === "name" ? "この字の 部首は、辞書の 分類の 名前。パーツには 分かれないよ"
-        : "赤い パーツが 部首だよ";
-      stage.innerHTML = svgKanji(rec, {radical:true, radicalAll: rec.radicalState === "whole"}) + `<div class="ib-sub">${stateNote}</div>`;
-      const same = DATA.filter(r => r.radicalNo === rec.radicalNo && r.kanji !== rec.kanji).map(r => r.kanji);
-      document.getElementById("bushuResult").innerHTML = finishPanel(
-        `<div class="result-good">せいかい！ 部首は「${esc(rec.radicalName)}」</div>
-         <div class="info-box"><div class="ib-sub">場所の 種類：${esc(rec.radicalPosType)}${same.length ? `<br>同じ 部首の 漢字：${same.join("・")}` : ""}</div></div>`);
-      wireFinish();
-      document.getElementById("playProgress").textContent = `ぶしゅ ${modeCount("bushu")} / ${DATA.length}`;
-    } else {
-      b.classList.add("wrong"); b.disabled = true; sndBad(); setGuide("think", "部首は、漢字を 分類する 名前だよ。パーツを 見直してみよう。");
-      setTimeout(() => b.classList.remove("wrong"), 350);
-    }
-  }));
+  const radIdx = rec.components.findIndex(c => c.rad);
+  const stateNote = rec.radicalState === "whole" ? "この字は、字 そのものが 部首だよ"
+    : rec.radicalState === "name" ? "この字の 部首は、辞書の 分類の 名前。パーツには 分かれないよ"
+    : "赤い パーツが 部首だよ";
+  function stageFind(){
+    stage.innerHTML = svgKanji(rec, {colored:true}) + `<div class="ib-sub">部首の パーツは どれかな？ タップしてね</div>`;
+    panel.innerHTML = `<div class="opt-grid">
+        <button class="optbtn" id="bushuWhole">字全体が 部首</button>
+        <button class="optbtn" id="bushuNone">パーツには ない</button>
+      </div>${chantBox(rec, false)}<div id="bushuResult"></div>`;
+    setGuide("normal", "部首は、漢字を 分類する 目印だよ。どの パーツが 部首かな？");
+    stage.querySelectorAll(".comp").forEach(g => g.addEventListener("click", () => {
+      const i = +g.dataset.i;
+      if(rec.radicalState === "part" && i === radIdx){ sndGood(); found(); }
+      else {
+        sndBad();
+        setGuide("think", rec.radicalState === "whole" ? "この字は、パーツじゃなくて 字全体が 部首だよ"
+          : rec.radicalState === "name" ? "この字の 部首は、パーツには 分かれていないよ"
+          : "うーん、その パーツじゃ ないみたい。ほかを 見てみよう。");
+      }
+    }));
+    document.getElementById("bushuWhole").addEventListener("click", () => {
+      if(rec.radicalState === "whole"){ sndGood(); found(); }
+      else { sndBad(); setGuide("think", "字全体じゃ なくて、パーツの どれかが 部首だよ。"); }
+    });
+    document.getElementById("bushuNone").addEventListener("click", () => {
+      if(rec.radicalState === "name"){ sndGood(); found(); }
+      else { sndBad(); setGuide("think", "部首の パーツは あるよ。形を よく 見てみよう。"); }
+    });
+  }
+  function found(){
+    stage.innerHTML = svgKanji(rec, {radical:true, radicalAll: rec.radicalState === "whole"}) + `<div class="ib-sub">${stateNote}</div>`;
+    setGuide("happy", "そのとおり！ じゃあ、部首の 名前は どれかな？");
+    stageName();
+  }
+  function stageName(){
+    const names = [...new Set(DATA.map(r => r.radicalName).filter(Boolean))].filter(n => n !== rec.radicalName);
+    const opts = shuffle([rec.radicalName].concat(shuffle(names).slice(0, 3)));
+    panel.innerHTML = `<div class="opt-grid">${opts.map(n =>
+      `<button class="optbtn" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>${chantBox(rec, false)}<div id="bushuResult"></div>`;
+    panel.querySelectorAll(".optbtn").forEach(b => b.addEventListener("click", () => {
+      if(b.dataset.n === rec.radicalName){
+        b.classList.add("correct"); sndGood(); setGuide("happy", "せいかい！ 部首が 分かったね。");
+        panel.querySelectorAll(".optbtn").forEach(x => x.disabled = true);
+        setSt(rec.kanji, "r");
+        const sameAll = [];
+        [1, 2, 3, 4, 5, 6].forEach(g => (GRADE_DATA[g] || []).forEach(r => {
+          if(r.radicalNo === rec.radicalNo && r.kanji !== rec.kanji) sameAll.push(r.kanji);
+        }));
+        const sameShow = sameAll.slice(0, 12).join("・") + (sameAll.length > 12 ? " ほか" : "");
+        document.getElementById("bushuResult").innerHTML = finishPanel(
+          `<div class="result-good">せいかい！ 部首は「${esc(rec.radicalName)}」</div>
+           <div class="info-box"><div class="ib-sub">場所の 種類：${esc(rec.radicalPosType)}${sameAll.length ? `<br>同じ 部首の 漢字：${sameShow}` : ""}</div></div>`);
+        wireFinish();
+        document.getElementById("playProgress").textContent = `ぶしゅ ${modeCount("bushu")} / ${DATA.length}`;
+      } else {
+        b.classList.add("wrong"); b.disabled = true; sndBad(); setGuide("think", "部首は、漢字を 分類する 名前だよ。さっき 見つけた パーツを 思い出してね。");
+        setTimeout(() => b.classList.remove("wrong"), 350);
+      }
+    }));
+  }
+  stageFind();
 }
 
 /* ---------- テスト（かんじマスターと同じ4グループ分け） ---------- */
@@ -681,28 +737,38 @@ function finishTest(){
 }
 
 /* ---------- パーツずかん ---------- */
+let partsFilter = 0;
 function renderParts(){
   const map = new Map();
-  DATA.forEach(r => {
+  [1, 2, 3, 4, 5, 6].forEach(g => (GRADE_DATA[g] || []).forEach(r => {
     if(r.components.length < 2) return;
     r.components.forEach(c => {
       const nm = labelOf(c);
       if(!map.has(nm)) map.set(nm, {comp:c, kanjis:[]});
-      if(!map.get(nm).kanjis.includes(r.kanji)) map.get(nm).kanjis.push(r.kanji);
+      if(!map.get(nm).kanjis.some(x => x.k === r.kanji)) map.get(nm).kanjis.push({k: r.kanji, g});
     });
-  });
-  const list = [...map.entries()].sort((a, b) => b[1].kanjis.length - a[1].kanjis.length);
+  }));
+  const fEl = document.getElementById("partsFilter");
+  const countFor = g => { let n = 0; map.forEach(v => { if(v.kanjis.some(x => g === 0 || x.g === g)) n++; }); return n; };
+  fEl.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(g =>
+    `<button class="chip${partsFilter === g ? " on" : ""}" data-g="${g}">${g === 0 ? "すべて" : g + "年生"}（${countFor(g)}）</button>`).join("");
+  fEl.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { partsFilter = Number(b.dataset.g); sndTap(); renderParts(); }));
+  const list = [...map.entries()]
+    .map(([name, v]) => [name, v, partsFilter === 0 ? v.kanjis : v.kanjis.filter(x => x.g === partsFilter)])
+    .filter(e => e[2].length)
+    .sort((a, b) => b[2].length - a[2].length);
   const el = document.getElementById("partsList");
-  el.innerHTML = list.map(([name, v]) =>
-    `<button class="part-chip" data-p="${esc(name)}">${svgPart(v.comp)}<span class="plabel">${esc(name)}</span><span class="pcount">${v.kanjis.length}字</span></button>`).join("");
+  el.innerHTML = list.map(([name, v, ks]) =>
+    `<button class="part-chip" data-p="${esc(name)}">${svgPart(v.comp)}<span class="plabel">${esc(name)}</span><span class="pcount">${ks.length}字</span></button>`).join("");
   document.getElementById("partDetail").classList.add("hidden");
   el.querySelectorAll(".part-chip").forEach(b => b.addEventListener("click", () => {
     const v = map.get(b.dataset.p);
+    const ks = partsFilter === 0 ? v.kanjis : v.kanjis.filter(x => x.g === partsFilter);
     const d = document.getElementById("partDetail");
     d.classList.remove("hidden");
-    d.innerHTML = `<h3>「${esc(b.dataset.p)}」が 入っている 漢字</h3><div class="chip-row">${v.kanjis.map(k =>
-      `<button class="chip" data-k="${k}">${k}</button>`).join("")}</div>`;
-    d.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => startPlay("bunkai", c.dataset.k)));
+    d.innerHTML = `<h3>「${esc(b.dataset.p)}」が 入っている 漢字</h3><div class="chip-row">${ks.map(x =>
+      `<button class="chip" data-k="${x.k}" data-g="${x.g}">${x.k}${partsFilter === 0 ? `<small> ${x.g}年</small>` : ""}</button>`).join("")}</div>`;
+    d.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => gotoKanji({kanji: c.dataset.k, grade: Number(c.dataset.g)})));
     d.scrollIntoView({behavior:"smooth"});
   }));
   showView("view-parts");
@@ -711,7 +777,35 @@ function renderParts(){
 /* ---------- 出典・初期化 ---------- */
 function init(){
   const gi = document.getElementById("guideImg");
-  if(gi){ gi.src = FACE.normal; gi.alt = GUIDE_CHAR.name; }
+  if(gi){
+    gi.onerror = () => { const sp = document.createElement("span"); sp.className = "guide-fallback"; sp.textContent = GUIDE_CHAR.name.slice(0, 1); gi.replaceWith(sp); };
+    gi.src = FACE.normal; gi.alt = GUIDE_CHAR.name;
+  }
+  document.getElementById("btnExport").addEventListener("click", () => {
+    sndTap();
+    const blob = new Blob([JSON.stringify(store, null, 1)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "kanji-shikumi-kiroku.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setGuide("happy", "きろくを ファイルに 保存したよ。");
+  });
+  const fi = document.getElementById("fileImport");
+  document.getElementById("btnImport").addEventListener("click", () => { sndTap(); fi.click(); });
+  fi.addEventListener("change", () => {
+    const f = fi.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const obj = JSON.parse(rd.result);
+        if(!obj || typeof obj !== "object" || !obj.status || !Array.isArray(obj.mistakes)) throw new Error("bad");
+        store = obj; if(typeof store.sound !== "boolean") store.sound = true;
+        saveStore(); updSound(); renderTop();
+        setGuide("happy", "きろくを 読み込んだよ！");
+      } catch(e){ setGuide("think", "その ファイルは 読み込めなかったよ。"); }
+      fi.value = "";
+    };
+    rd.readAsText(f);
+  });
   renderTop();
   document.getElementById("btnParts").addEventListener("click", () => { sndTap(); renderParts(); });
   document.getElementById("btnSources").addEventListener("click", () => { sndTap(); showView("view-sources"); });

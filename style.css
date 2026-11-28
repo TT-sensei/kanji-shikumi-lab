@@ -206,3 +206,19 @@ svg .comp.dim{opacity:.18;}
 .test-score span{font-size:26px; color:#5a6a94;}
 
 .marks-legend{font-size:13px; color:#5a6580; margin:0 0 8px;}
+
+/* アクセシビリティ・小画面・代替アイコン */
+:focus-visible{outline:3px solid var(--primary); outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important; scroll-behavior:auto !important;}
+}
+.guide-fallback{display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px;
+  border-radius:50%; background:var(--accent); color:var(--ink); font-size:24px; font-weight:700; flex:none;}
+#partsFilter{margin-bottom:12px;}
+#partsFilter .chip{border-color:var(--line); color:var(--ink); background:#fff; font-size:16px; min-height:44px;}
+#partsFilter .chip.on{background:var(--primary); color:#fff; border-color:var(--primary);}
+@media (max-width:700px){
+  #appHeader{flex-wrap:wrap; height:auto; row-gap:4px; padding:8px 10px;}
+  .htitle{font-size:17px;}
+  .hbtn{font-size:13px; padding:6px 8px;}
+}

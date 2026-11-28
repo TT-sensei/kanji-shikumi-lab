@@ -29,6 +29,9 @@
     <div class="top-sub">
       <button class="subbtn" id="btnParts">🧩 パーツずかん</button>
       <button class="subbtn" id="btnSources">📖 出典・ライセンス</button>
+      <button class="subbtn" id="btnExport">💾 きろくを 保存</button>
+      <button class="subbtn" id="btnImport">📂 きろくを 読む</button>
+      <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
     </div>
   </section>
 
@@ -68,7 +71,7 @@
       <div id="playProgress" class="play-progress"></div>
     </div>
     <div class="guide-bar">
-      <img id="guideImg" src="https://tt-sensei.github.io/navi-character-/assets/web/characters/kai/expressions/01-normal-smile.webp" alt="かい" onerror="this.style.visibility='hidden'">
+      <img id="guideImg" src="https://tt-sensei.github.io/navi-character-/assets/web/characters/kai/expressions/01-normal-smile.webp" alt="かい">
       <div class="guide-line" id="guideLine">いっしょに 漢字の しくみを 見てみよう！</div>
     </div>
     <div class="play-wrap">
@@ -93,6 +96,7 @@
       <button class="backbtn" data-back="top">← もどる</button>
       <h2>パーツずかん</h2>
     </div>
+    <div id="partsFilter" class="chip-row"></div>
     <div id="partsList" class="parts-list"></div>
     <div class="card hidden" id="partDetail"></div>
   </section>
@@ -112,6 +116,7 @@
       </ul>
       <p>学年・読み・例文は、TT-sensei の アプリ「かんじマスター」の 自作データを 使っています。唱え方と 説明は、このアプリのために 作った 独自の ものです。</p>
       <p>KanjiVG の 分解は、そのまま「正解」として 出している わけでは ありません。小学生が 漢字の しくみを 分かるように、教材として 決めた 分け方を 固定で 出しています。</p>
+      <p>このアプリの パーツ分けは、漢字の <strong>形</strong>を 覚えやすくする ための ものです。漢字が できた 理由（<strong>成り立ち</strong>）とは、ちがう 分け方も あります。</p>
     </div>
   </section>
 </main>
