@@ -452,17 +452,44 @@ function playKumitate(rec, opts){
     ${ex ? `<div class="prompt-ex">${exBlank}<br><span style="font-size:15px">${esc(ex.r).replace(rec.kanji, "〇")}</span></div>` : ""}
     <div class="slotframe" id="slots"></div>
     <div class="ib-sub">パーツを タップ → 置く 場所を タップ</div>`;
+  function slotRects(){
+    const items = rec.components.map(c => { const b = bboxOf(c); return {b, cx: b.x + b.w / 2, cy: b.y + b.h / 2}; });
+    const rects = items.map(it => {
+      const wPct = Math.max(it.b.w, 30) / 109 * 100;
+      const hPct = Math.max(it.b.h, 30) / 109 * 100;
+      const left = Math.min(Math.max(it.cx / 109 * 100 - wPct / 2, 0), 100 - wPct);
+      const top = Math.min(Math.max(it.cy / 109 * 100 - hPct / 2, 0), 100 - hPct);
+      return {left, top, w: wPct, h: hPct, cx: left + wPct / 2, cy: top + hPct / 2};
+    });
+    // ほかの パーツの 中心を 覆ってしまう 枠は、自分の 中心へ 向けて 縮める（押し間違い対策）
+    // ただし 小さくなりすぎないよう、縮小は 55% までに 止める
+    rects.forEach((r, i) => {
+      let f = 1;
+      items.forEach((jt, j) => {
+        if(i === j) return;
+        const px = jt.cx / 109 * 100, py = jt.cy / 109 * 100;
+        if(px > r.left && px < r.left + r.w && py > r.top && py < r.top + r.h){
+          const fx = Math.abs(px - r.cx) / (r.w / 2), fy = Math.abs(py - r.cy) / (r.h / 2);
+          f = Math.min(f, Math.min(fx, fy) * 0.98);
+        }
+      });
+      if(f < 1){
+        f = Math.max(f, 0.55);
+        r.left = r.cx - r.w * f / 2; r.top = r.cy - r.h * f / 2; r.w *= f; r.h *= f;
+      }
+    });
+    return rects;
+  }
   function renderSlots(){
     const sl = document.getElementById("slots");
     const areas = rec.components.map(c => { const b = bboxOf(c); return b.w * b.h; });
     const zOf = i => 1 + areas.filter(a => a > areas[i]).length;
+    const rects = slotRects();
     sl.innerHTML = rec.components.map((c, i) => {
       const b = bboxOf(c);
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-      const wPct = Math.max(b.w, 30) / 109 * 100;
-      const hPct = Math.max(b.h, 30) / 109 * 100;
-      const left = Math.min(Math.max(cx / 109 * 100 - wPct / 2, 0), 100 - wPct);
-      const top = Math.min(Math.max(cy / 109 * 100 - hPct / 2, 0), 100 - hPct);
+      const rr = rects[i];
+      const left = rr.left, top = rr.top, wPct = rr.w, hPct = rr.h;
       const p = placed[i];
       const label = c.pos ? POS_JA[c.pos] : posLabelFromCenter(cx, cy);
       return `<button class="slot2 ${p ? "filled" : ""}" data-slot="${i}" style="left:${left}%;top:${top}%;width:${wPct}%;height:${hPct}%;z-index:${zOf(i)}">
