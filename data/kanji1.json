@@ -43,7 +43,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "右",
@@ -101,7 +102,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "雨",
@@ -154,7 +156,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "円",
@@ -170,7 +173,7 @@
   "radicalName": "まきがまえ",
   "radicalPosType": "かまえ",
   "radicalState": "part",
-  "structure": "enclose",
+  "structure": "parts",
   "components": [
    {
     "el": "冂",
@@ -218,7 +221,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "王",
@@ -272,7 +276,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "音",
@@ -335,7 +340,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "下",
@@ -397,7 +403,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "火",
@@ -461,7 +468,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "花",
@@ -520,7 +528,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "貝",
@@ -577,7 +586,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "学",
@@ -645,7 +655,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "気",
@@ -702,7 +713,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "九",
@@ -749,7 +761,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "休",
@@ -807,7 +820,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "玉",
@@ -864,7 +878,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "金",
@@ -942,7 +957,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "空",
@@ -1004,7 +1020,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "月",
@@ -1053,7 +1070,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "犬",
@@ -1109,7 +1127,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "見",
@@ -1169,7 +1188,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "五",
@@ -1217,7 +1237,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "口",
@@ -1265,7 +1286,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "校",
@@ -1325,7 +1347,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "左",
@@ -1341,7 +1364,7 @@
   "radicalName": "こう",
   "radicalPosType": "そのほか",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "enclose",
   "components": [
    {
     "el": "ナ",
@@ -1382,7 +1405,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "三",
@@ -1445,7 +1469,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "山",
@@ -1492,7 +1517,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "子",
@@ -1540,7 +1566,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "四",
@@ -1599,7 +1626,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "糸",
@@ -1649,7 +1677,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "字",
@@ -1707,7 +1736,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "耳",
@@ -1757,7 +1787,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "七",
@@ -1804,7 +1835,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "車",
@@ -1863,7 +1895,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "手",
@@ -1912,7 +1945,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "十",
@@ -1968,7 +2002,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "出",
@@ -2027,7 +2062,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "女",
@@ -2076,7 +2112,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "小",
@@ -2125,7 +2162,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "上",
@@ -2184,7 +2222,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "森",
@@ -2256,7 +2295,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "人",
@@ -2303,7 +2343,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "水",
@@ -2351,7 +2392,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "正",
@@ -2410,7 +2452,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "生",
@@ -2473,7 +2516,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "青",
@@ -2542,7 +2586,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "夕",
@@ -2589,7 +2634,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "石",
@@ -2648,7 +2694,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "赤",
@@ -2709,7 +2756,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "千",
@@ -2764,7 +2812,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "川",
@@ -2811,7 +2860,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "先",
@@ -2877,7 +2927,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "早",
@@ -2936,7 +2987,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "草",
@@ -2997,7 +3049,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "足",
@@ -3058,7 +3111,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "村",
@@ -3117,7 +3171,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "大",
@@ -3174,7 +3229,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "男",
@@ -3234,7 +3290,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "竹",
@@ -3292,7 +3349,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "中",
@@ -3348,7 +3406,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "虫",
@@ -3398,7 +3457,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "町",
@@ -3457,7 +3517,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "天",
@@ -3513,7 +3574,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "田",
@@ -3570,7 +3632,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "土",
@@ -3626,7 +3689,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "二",
@@ -3680,7 +3744,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "日",
@@ -3738,7 +3803,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "入",
@@ -3785,7 +3851,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "年",
@@ -3835,7 +3902,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "白",
@@ -3895,7 +3963,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "八",
@@ -3943,7 +4012,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "百",
@@ -3999,7 +4069,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "文",
@@ -4056,7 +4127,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "木",
@@ -4114,7 +4186,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "本",
@@ -4171,7 +4244,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "名",
@@ -4230,7 +4304,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "目",
@@ -4288,7 +4363,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "立",
@@ -4362,7 +4438,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "力",
@@ -4409,7 +4486,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "林",
@@ -4469,7 +4547,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "六",
@@ -4527,6 +4606,7 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  }
 ]

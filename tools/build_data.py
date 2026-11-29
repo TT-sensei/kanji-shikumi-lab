@@ -439,7 +439,80 @@ def fix_nikuzuki(recs):
                 if c["el"] == "月":
                     c["label"] = "にくづき"
 
+import xml.etree.ElementTree as _ET
+
+def _tree_parse_node(g):
+    node = {"el": g.get(KVG + "element"), "pos": g.get(KVG + "position") or "", "items": []}
+    for child in g:
+        if child.tag == SVG + "path":
+            node["items"].append(("p", None))
+        elif child.tag == SVG + "g":
+            node["items"].append(("g", _tree_parse_node(child)))
+    return node
+
+def _tree_root(ch):
+    root = _ET.parse(fetch_svg(ch)).getroot()
+    for g in root.iter(SVG + "g"):
+        if re.fullmatch(r"kvg:[0-9a-f]+", g.get("id") or ""):
+            return _tree_parse_node(g)
+    return None
+
+def _classify_kids(kids):
+    poss = [k["pos"] for k in kids]
+    if any(x in ("kamae", "nyo") for x in poss) or poss[0] == "tare":
+        return "enclose"
+    lr = any(x in ("left", "right") for x in poss)
+    tb = any(x in ("top", "bottom") for x in poss)
+    if lr and tb: return "parts"
+    if lr: return "horizontal"
+    if tb: return "vertical"
+    return "parts"
+
+def _split_kids(node):
+    kids = [v for kind, v in node["items"] if kind == "g"]
+    while len(kids) == 1:
+        node = kids[0]
+        kids = [v for kind, v in node["items"] if kind == "g"]
+    return kids
+
+_POSW = {"left": "左側", "right": "右側", "top": "上", "bottom": "下"}
+
+def outermost_info(ch):
+    """(全体構造, 内側メモ) を KanjiVG ツリーの最上位の分かれ方から決める"""
+    root = _tree_root(ch)
+    if root is None:
+        return "single", ""
+    kids = _split_kids(root)
+    if not kids:
+        return "single", ""
+    st = _classify_kids(kids)
+    notes = []
+    for k in kids:
+        sub = [v for kind, v in k["items"] if kind == "g"]
+        if len(sub) >= 2 and k["el"]:
+            sst = _classify_kids(sub)
+            names = [x["el"] for x in sub if x["el"]]
+            if sst in ("vertical", "horizontal") and len(names) == len(sub):
+                dirj = "上と下" if sst == "vertical" else "左と右"
+                notes.append(f"{_POSW.get(k['pos'], '中')}の『{k['el']}』は、{'と'.join(names)}の{dirj}だよ")
+    return st, "。".join(notes)
+
+def apply_tree_structure(recs, overrides):
+    # 構造は「木の最上位の分かれ方」を全体構造とする。手動上書き（STRUCT_OVERRIDES）が最優先。
+    # 木の最上位で分かれない字（王・土など、教育分解と単位が違う字）はフラット判定のままにする。
+    for r in recs:
+        ch = r["kanji"]
+        st, inner = outermost_info(ch)
+        r["inner"] = inner
+        if ch in overrides:
+            continue
+        if len(r["components"]) < 2:
+            r["structure"] = "single"
+        elif st != "single":
+            r["structure"] = st
+
 fix_nikuzuki(records)
+apply_tree_structure(records, STRUCT_OVERRIDES)
 (OUT / "kanji1.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
 (OUT / "radicals.json").write_text(json.dumps(RADICAL_NAMES, ensure_ascii=False, indent=1), encoding="utf-8")
 print("wrote kanji1.json", (OUT / "kanji1.json").stat().st_size, "bytes")
@@ -682,6 +755,7 @@ for _i, _r in enumerate(records2):
             _c["rad"] = False
     _r["group"] = min(4, _i * 4 // len(records2) + 1)
 fix_nikuzuki(records2)
+apply_tree_structure(records2, STRUCT_OVERRIDES2)
 (OUT / "kanji2.json").write_text(json.dumps(records2, ensure_ascii=False, indent=1), encoding="utf-8")
 (OUT / "kanji2.js").write_text("window.KSL_G2=" + json.dumps(records2, ensure_ascii=False) + ";", encoding="utf-8")
 _txt2 = Path(__file__).resolve().parent.parent / "original" / "text2.json"
@@ -812,6 +886,7 @@ for _i, _r in enumerate(records3):
             _c["rad"] = False
     _r["group"] = min(4, _i * 4 // len(records3) + 1)
 fix_nikuzuki(records3)
+apply_tree_structure(records3, STRUCT_OVERRIDES3)
 (OUT / "kanji3.json").write_text(json.dumps(records3, ensure_ascii=False, indent=1), encoding="utf-8")
 (OUT / "kanji3.js").write_text("window.KSL_G3=" + json.dumps(records3, ensure_ascii=False) + ";", encoding="utf-8")
 _txt3 = Path(__file__).resolve().parent.parent / "original" / "text3.json"
@@ -915,6 +990,7 @@ def build_grade(g, order, readings_g, examples_g, user, alias, splits, overrides
                 c["rad"] = False
         r["group"] = min(4, i * 4 // len(records) + 1)
     fix_nikuzuki(records)
+    apply_tree_structure(records, overrides)
     (OUT / f"kanji{g}.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / f"kanji{g}.js").write_text(f"window.KSL_G{g}=" + json.dumps(records, ensure_ascii=False) + ";", encoding="utf-8")
     txtp = Path(__file__).resolve().parent.parent / "original" / f"text{g}.json"

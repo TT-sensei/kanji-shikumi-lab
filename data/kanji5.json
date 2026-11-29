@@ -52,7 +52,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "囲",
@@ -112,7 +113,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "移",
@@ -176,7 +178,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "左側の『禾』は、丿と木の上と下だよ。右側の『多』は、夕と夕の上と下だよ"
  },
  {
   "kanji": "因",
@@ -234,7 +237,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "永",
@@ -291,7 +295,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "営",
@@ -379,7 +384,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "衛",
@@ -393,7 +399,7 @@
   "radicalName": "ぎょうがまえ",
   "radicalPosType": "そのほか",
   "radicalState": "name",
-  "structure": "horizontal",
+  "structure": "enclose",
   "components": [
    {
     "el": "彳",
@@ -453,7 +459,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "易",
@@ -514,7 +521,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "益",
@@ -591,7 +599,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "液",
@@ -652,7 +661,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "演",
@@ -666,7 +676,7 @@
   "radicalName": "さんずい",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "氵",
@@ -740,7 +750,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "応",
@@ -799,7 +810,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "往",
@@ -857,7 +869,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『主』は、丶と王の上と下だよ"
  },
  {
   "kanji": "桜",
@@ -873,7 +886,7 @@
   "radicalName": "き",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "木",
@@ -927,7 +940,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "可",
@@ -984,7 +998,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "仮",
@@ -1043,7 +1058,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "価",
@@ -1103,7 +1119,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "河",
@@ -1171,7 +1188,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "過",
@@ -1245,7 +1263,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "快",
@@ -1312,7 +1331,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "解",
@@ -1331,7 +1351,7 @@
   "radicalName": "つの",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "角",
@@ -1388,7 +1408,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "格",
@@ -1403,7 +1424,7 @@
   "radicalName": "き",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "木",
@@ -1457,7 +1478,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『各』は、夂と口の上と下だよ"
  },
  {
   "kanji": "確",
@@ -1474,7 +1496,7 @@
   "radicalName": "いし",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "石",
@@ -1533,7 +1555,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『寉』は、宀と隹の上と下だよ"
  },
  {
   "kanji": "額",
@@ -1549,7 +1572,7 @@
   "radicalName": "おおがい",
   "radicalPosType": "つくり",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "宀",
@@ -1619,7 +1642,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "左側の『客』は、宀と各の上と下だよ"
  },
  {
   "kanji": "刊",
@@ -1674,7 +1698,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "幹",
@@ -1690,7 +1715,7 @@
   "radicalName": "かん",
   "radicalPosType": "そのほか",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "十",
@@ -1763,7 +1788,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "左側の『𠦝』は、十と早の上と下だよ"
  },
  {
   "kanji": "慣",
@@ -1780,7 +1806,7 @@
   "radicalName": "りっしんべん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "忄",
@@ -1838,7 +1864,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『貫』は、毋と貝の上と下だよ"
  },
  {
   "kanji": "眼",
@@ -1902,7 +1929,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "基",
@@ -1966,7 +1994,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "紀",
@@ -2025,7 +2054,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "寄",
@@ -2105,7 +2135,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "下の『奇』は、大と可の上と下だよ"
  },
  {
   "kanji": "規",
@@ -2166,7 +2197,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『見』は、目と儿の上と下だよ"
  },
  {
   "kanji": "喜",
@@ -2254,7 +2286,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "上の『吉』は、士と口の上と下だよ"
  },
  {
   "kanji": "技",
@@ -2313,7 +2346,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『支』は、十と又の上と下だよ"
  },
  {
   "kanji": "義",
@@ -2376,7 +2410,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "逆",
@@ -2438,7 +2473,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "久",
@@ -2485,7 +2521,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "旧",
@@ -2542,7 +2579,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "救",
@@ -2605,7 +2643,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『攵』は、𠂉と乂の上と下だよ"
  },
  {
   "kanji": "居",
@@ -2665,7 +2704,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "中の『古』は、十と口の上と下だよ"
  },
  {
   "kanji": "許",
@@ -2728,7 +2768,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "境",
@@ -2811,7 +2852,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『竟』は、音と儿の上と下だよ"
  },
  {
   "kanji": "均",
@@ -2876,7 +2918,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "禁",
@@ -2947,7 +2990,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "上の『林』は、木と木の左と右だよ"
  },
  {
   "kanji": "句",
@@ -3002,7 +3046,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "型",
@@ -3087,7 +3132,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "経",
@@ -3104,7 +3150,7 @@
   "radicalName": "いと",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "糸",
@@ -3159,7 +3205,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": "右側の『圣』は、又と土の上と下だよ"
  },
  {
   "kanji": "潔",
@@ -3175,7 +3222,7 @@
   "radicalName": "さんずい",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "氵",
@@ -3242,7 +3289,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "件",
@@ -3298,7 +3346,8 @@
     "l": 3
    }
   ],
-  "group": 1
+  "group": 1,
+  "inner": ""
  },
  {
   "kanji": "険",
@@ -3314,7 +3363,7 @@
   "radicalName": "こざと",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "⻖",
@@ -3385,7 +3434,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "検",
@@ -3399,7 +3449,7 @@
   "radicalName": "き",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "木",
@@ -3471,7 +3521,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "限",
@@ -3532,7 +3583,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "現",
@@ -3596,7 +3648,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『見』は、目と儿の上と下だよ"
  },
  {
   "kanji": "減",
@@ -3677,7 +3730,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "故",
@@ -3738,7 +3792,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "左側の『古』は、十と口の上と下だよ。右側の『攵』は、𠂉と乂の上と下だよ"
  },
  {
   "kanji": "個",
@@ -3806,7 +3861,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "護",
@@ -3820,7 +3876,7 @@
   "radicalName": "ごん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "言",
@@ -3892,7 +3948,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『蒦』は、艹と隻の上と下だよ"
  },
  {
   "kanji": "効",
@@ -3952,7 +4009,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "左側の『交』は、亠と父の上と下だよ"
  },
  {
   "kanji": "厚",
@@ -4021,7 +4079,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "耕",
@@ -4083,7 +4142,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "航",
@@ -4097,7 +4157,7 @@
   "radicalName": "ふね",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "舟",
@@ -4151,7 +4211,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『亢』は、亠と几の上と下だよ"
  },
  {
   "kanji": "鉱",
@@ -4214,7 +4275,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "構",
@@ -4289,7 +4351,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『冓』は、三と再の上と下だよ"
  },
  {
   "kanji": "興",
@@ -4367,7 +4430,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "講",
@@ -4442,7 +4506,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『冓』は、三と再の上と下だよ"
  },
  {
   "kanji": "告",
@@ -4501,7 +4566,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "混",
@@ -4520,7 +4586,7 @@
   "radicalName": "さんずい",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "氵",
@@ -4575,7 +4641,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『昆』は、日と比の上と下だよ"
  },
  {
   "kanji": "査",
@@ -4634,7 +4701,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "再",
@@ -4699,7 +4767,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "災",
@@ -4758,7 +4827,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "妻",
@@ -4826,7 +4896,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "採",
@@ -4842,7 +4913,7 @@
   "radicalName": "てへん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "扌",
@@ -4897,7 +4968,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『采』は、⺤と木の上と下だよ"
  },
  {
   "kanji": "際",
@@ -4963,7 +5035,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "在",
@@ -5021,7 +5094,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "財",
@@ -5082,7 +5156,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "左側の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "罪",
@@ -5147,7 +5222,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "殺",
@@ -5163,7 +5239,7 @@
   "radicalName": "るまた",
   "radicalPosType": "つくり",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "乂",
@@ -5217,7 +5293,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『殳』は、几と又の上と下だよ"
  },
  {
   "kanji": "雑",
@@ -5232,7 +5309,7 @@
   "radicalName": "ふるとり",
   "radicalPosType": "つくり",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "九",
@@ -5290,7 +5367,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "酸",
@@ -5306,7 +5384,7 @@
   "radicalName": "とり",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "酉",
@@ -5372,7 +5450,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『夋』は、允と夂の上と下だよ"
  },
  {
   "kanji": "賛",
@@ -5445,7 +5524,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "士",
@@ -5498,7 +5578,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "支",
@@ -5554,7 +5635,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "志",
@@ -5614,7 +5696,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "枝",
@@ -5674,7 +5757,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『支』は、十と又の上と下だよ"
  },
  {
   "kanji": "師",
@@ -5742,7 +5826,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "資",
@@ -5813,7 +5898,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "上の『次』は、冫と欠の左と右だよ。下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "飼",
@@ -5878,7 +5964,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "史",
@@ -5933,7 +6020,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "示",
@@ -5991,7 +6079,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "似",
@@ -6066,7 +6155,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "識",
@@ -6143,7 +6233,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "質",
@@ -6219,7 +6310,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "舎",
@@ -6285,7 +6377,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "下の『吉』は、士と口の上と下だよ"
  },
  {
   "kanji": "謝",
@@ -6362,7 +6455,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": "右側の『射』は、身と寸の左と右だよ"
  },
  {
   "kanji": "授",
@@ -6379,7 +6473,7 @@
   "radicalName": "てへん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "扌",
@@ -6442,7 +6536,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "修",
@@ -6522,7 +6617,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "述",
@@ -6590,7 +6686,8 @@
     "l": 3
    }
   ],
-  "group": 2
+  "group": 2,
+  "inner": ""
  },
  {
   "kanji": "術",
@@ -6669,7 +6766,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "準",
@@ -6683,7 +6781,7 @@
   "radicalName": "さんずい",
   "radicalPosType": "そのほか",
   "radicalState": "part",
-  "structure": "parts",
+  "structure": "vertical",
   "components": [
    {
     "el": "氵",
@@ -6740,7 +6838,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "序",
@@ -6813,7 +6912,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "中の『予』は、マと了の上と下だよ"
  },
  {
   "kanji": "招",
@@ -6829,7 +6929,7 @@
   "radicalName": "てへん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "扌",
@@ -6881,7 +6981,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『召』は、刀と口の上と下だよ"
  },
  {
   "kanji": "証",
@@ -6943,7 +7044,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "象",
@@ -6998,7 +7100,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "賞",
@@ -7079,7 +7182,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "条",
@@ -7136,7 +7240,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "状",
@@ -7193,7 +7298,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "常",
@@ -7273,7 +7379,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "情",
@@ -7337,7 +7444,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『青』は、龶と月の上と下だよ"
  },
  {
   "kanji": "織",
@@ -7416,7 +7524,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "職",
@@ -7492,7 +7601,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "制",
@@ -7574,7 +7684,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "性",
@@ -7633,7 +7744,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "政",
@@ -7694,7 +7806,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『攵』は、𠂉と乂の上と下だよ"
  },
  {
   "kanji": "勢",
@@ -7783,7 +7896,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "精",
@@ -7848,7 +7962,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『青』は、龶と月の上と下だよ"
  },
  {
   "kanji": "製",
@@ -7912,7 +8027,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "税",
@@ -7926,7 +8042,7 @@
   "radicalName": "のぎ",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "禾",
@@ -7990,7 +8106,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "左側の『禾』は、丿と木の上と下だよ。右側の『兌』は、八と兄の上と下だよ"
  },
  {
   "kanji": "責",
@@ -8053,7 +8170,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "績",
@@ -8067,7 +8185,7 @@
   "radicalName": "いと",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "糸",
@@ -8128,7 +8246,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『責』は、龶と貝の上と下だよ"
  },
  {
   "kanji": "接",
@@ -8144,7 +8263,7 @@
   "radicalName": "てへん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "扌",
@@ -8199,7 +8318,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『妾』は、立と女の上と下だよ"
  },
  {
   "kanji": "設",
@@ -8262,7 +8382,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『殳』は、几と又の上と下だよ"
  },
  {
   "kanji": "絶",
@@ -8328,7 +8449,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『色』は、𠂊と巴の上と下だよ"
  },
  {
   "kanji": "祖",
@@ -8387,7 +8509,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "素",
@@ -8448,7 +8571,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "上の『龶』は、三と三の上と下だよ"
  },
  {
   "kanji": "総",
@@ -8462,7 +8586,7 @@
   "radicalName": "いと",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "糸",
@@ -8528,7 +8652,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『忩』は、公と心の上と下だよ"
  },
  {
   "kanji": "造",
@@ -8598,7 +8723,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "中の『告』は、牛と口の上と下だよ"
  },
  {
   "kanji": "像",
@@ -8662,7 +8788,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "増",
@@ -8680,7 +8807,7 @@
   "radicalName": "つち",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "土",
@@ -8746,7 +8873,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "則",
@@ -8805,7 +8933,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "左側の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "測",
@@ -8877,7 +9006,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『則』は、貝と刂の左と右だよ"
  },
  {
   "kanji": "属",
@@ -8955,7 +9085,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "率",
@@ -8972,7 +9103,7 @@
   "radicalName": "げん",
   "radicalPosType": "そのほか",
   "radicalState": "name",
-  "structure": "vertical",
+  "structure": "parts",
   "components": [
    {
     "el": "亠",
@@ -9043,7 +9174,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "中の『玄』は、亠と幺の上と下だよ"
  },
  {
   "kanji": "損",
@@ -9060,7 +9192,7 @@
   "radicalName": "てへん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "扌",
@@ -9117,7 +9249,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『員』は、口と貝の上と下だよ"
  },
  {
   "kanji": "貸",
@@ -9189,7 +9322,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "上の『代』は、亻と弋の左と右だよ。下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "態",
@@ -9277,7 +9411,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "団",
@@ -9334,7 +9469,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "断",
@@ -9398,7 +9534,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "築",
@@ -9482,7 +9619,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "貯",
@@ -9496,7 +9634,7 @@
   "radicalName": "かい",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "貝",
@@ -9552,7 +9690,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "左側の『貝』は、目と八の上と下だよ。右側の『宁』は、宀と丁の上と下だよ"
  },
  {
   "kanji": "張",
@@ -9615,7 +9754,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "提",
@@ -9631,7 +9771,7 @@
   "radicalName": "てへん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "扌",
@@ -9687,7 +9827,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "右側の『是』は、日と疋の上と下だよ"
  },
  {
   "kanji": "程",
@@ -9703,7 +9844,7 @@
   "radicalName": "のぎ",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "禾",
@@ -9759,7 +9900,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": "左側の『禾』は、丿と木の上と下だよ。右側の『呈』は、口と王の上と下だよ"
  },
  {
   "kanji": "停",
@@ -9773,7 +9915,7 @@
   "radicalName": "にんべん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "亻",
@@ -9844,7 +9986,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "適",
@@ -9908,7 +10051,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "統",
@@ -9988,7 +10132,8 @@
     "l": 3
    }
   ],
-  "group": 3
+  "group": 3,
+  "inner": ""
  },
  {
   "kanji": "堂",
@@ -10065,7 +10210,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "導",
@@ -10132,7 +10278,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "銅",
@@ -10196,7 +10343,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "得",
@@ -10213,7 +10361,7 @@
   "radicalName": "ぎょうにんべん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "彳",
@@ -10276,7 +10424,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "右側の『㝵』は、旦と寸の上と下だよ"
  },
  {
   "kanji": "毒",
@@ -10334,7 +10483,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "上の『龶』は、三と三の上と下だよ"
  },
  {
   "kanji": "独",
@@ -10395,7 +10545,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "任",
@@ -10454,7 +10605,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "燃",
@@ -10471,7 +10623,7 @@
   "radicalName": "ひ",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "火",
@@ -10539,7 +10691,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "能",
@@ -10553,7 +10706,7 @@
   "radicalName": "にくづき",
   "radicalPosType": "そのほか",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "厶",
@@ -10615,7 +10768,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "左側の『䏍』は、厶と月の上と下だよ"
  },
  {
   "kanji": "破",
@@ -10678,7 +10832,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "犯",
@@ -10735,7 +10890,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "判",
@@ -10809,7 +10965,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "版",
@@ -10867,7 +11024,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "比",
@@ -10923,7 +11081,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "肥",
@@ -10985,7 +11144,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "費",
@@ -11065,7 +11225,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "非",
@@ -11139,7 +11300,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "備",
@@ -11228,7 +11390,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "評",
@@ -11298,7 +11461,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "貧",
@@ -11370,7 +11534,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "上の『分』は、八と刀の上と下だよ。下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "布",
@@ -11427,7 +11592,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "婦",
@@ -11441,7 +11607,7 @@
   "radicalName": "おんな",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "女",
@@ -11504,7 +11670,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "武",
@@ -11571,7 +11738,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "復",
@@ -11585,7 +11753,7 @@
   "radicalName": "ぎょうにんべん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "彳",
@@ -11657,7 +11825,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "複",
@@ -11671,7 +11840,7 @@
   "radicalName": "ころもへん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "衤",
@@ -11745,7 +11914,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "仏",
@@ -11801,7 +11971,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "粉",
@@ -11818,7 +11989,7 @@
   "radicalName": "こめ",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "米",
@@ -11872,7 +12043,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "右側の『分』は、八と刀の上と下だよ"
  },
  {
   "kanji": "編",
@@ -11888,7 +12060,7 @@
   "radicalName": "いと",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "糸",
@@ -11947,7 +12119,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "弁",
@@ -12002,7 +12175,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "保",
@@ -12018,7 +12192,7 @@
   "radicalName": "にんべん",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "亻",
@@ -12071,7 +12245,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "右側の『呆』は、口と木の上と下だよ"
  },
  {
   "kanji": "墓",
@@ -12152,7 +12327,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "報",
@@ -12224,7 +12400,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "左側の『幸』は、土と𢆉の上と下だよ"
  },
  {
   "kanji": "豊",
@@ -12289,7 +12466,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "防",
@@ -12348,7 +12526,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "貿",
@@ -12410,7 +12589,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "下の『貝』は、目と八の上と下だよ"
  },
  {
   "kanji": "暴",
@@ -12485,7 +12665,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "務",
@@ -12501,7 +12682,7 @@
   "radicalName": "ちから",
   "radicalPosType": "そのほか",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "矛",
@@ -12556,7 +12737,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "夢",
@@ -12637,7 +12819,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "迷",
@@ -12698,7 +12881,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "綿",
@@ -12714,7 +12898,7 @@
   "radicalName": "いと",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "糸",
@@ -12772,7 +12956,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "右側の『帛』は、白と巾の上と下だよ"
  },
  {
   "kanji": "脈",
@@ -12824,7 +13009,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "輸",
@@ -12838,7 +13024,7 @@
   "radicalName": "くるま",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "車",
@@ -12914,7 +13100,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "余",
@@ -12974,7 +13161,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "容",
@@ -13034,7 +13222,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "略",
@@ -13048,7 +13237,7 @@
   "radicalName": "た",
   "radicalPosType": "へん",
   "radicalState": "part",
-  "structure": "vertical",
+  "structure": "horizontal",
   "components": [
    {
     "el": "田",
@@ -13103,7 +13292,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": "右側の『各』は、夂と口の上と下だよ"
  },
  {
   "kanji": "留",
@@ -13167,7 +13357,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "領",
@@ -13247,7 +13438,8 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  },
  {
   "kanji": "歴",
@@ -13261,7 +13453,7 @@
   "radicalName": "とめる",
   "radicalPosType": "そのほか",
   "radicalState": "part",
-  "structure": "enclose",
+  "structure": "parts",
   "components": [
    {
     "el": "厂",
@@ -13327,6 +13519,7 @@
     "l": 3
    }
   ],
-  "group": 4
+  "group": 4,
+  "inner": ""
  }
 ]

@@ -573,20 +573,12 @@ function playKozo(rec){
 
 /* ---------- 構造の理由 ---------- */
 function structureReason(rec){
-  const cs = rec.components;
-  const nm = i => esc(labelOf(cs[i]));
-  if(rec.structure === "horizontal" && cs.length >= 2)
-    return `ひだりに「${nm(0)}」、みぎに「${nm(cs.length - 1)}」が 並んでいるね。左と 右に 分かれる つくりだよ。`;
-  if(rec.structure === "vertical" && cs.length >= 2)
-    return `うえに「${nm(0)}」、したに「${nm(cs.length - 1)}」が 重なっているね。上と 下に 分かれる つくりだよ。`;
-  if(rec.structure === "enclose" && cs.length >= 1){
-    const p0 = cs[0].pos;
-    if(p0 === "nyo") return `「${nm(0)}」が 左と 下から 包んでいるね。囲み・かまえの つくりだよ。`;
-    if(p0 === "tare") return `「${nm(0)}」が 上から かぶさっているね。囲み・かまえの つくりだよ。`;
-    return `「${nm(0)}」が 周りを 囲んでいるね。囲み・かまえの つくりだよ。`;
-  }
-  if(rec.structure === "single") return "一つの パーツだけで できているね。";
-  return "パーツが 入り組んで 組み合わさっているね。";
+  const inner = rec.inner ? " " + rec.inner + "。" : "";
+  if(rec.structure === "horizontal") return "大きく分けると、左側と右側に分かれているね。" + inner;
+  if(rec.structure === "vertical") return "大きく分けると、上と下に分かれているね。" + inner;
+  if(rec.structure === "enclose") return "大きく分けると、外側が内側を囲んでいるね。" + inner;
+  if(rec.structure === "single") return "一つのパーツだけでできているね。";
+  return "パーツが入り組んで組み合わさっているね。" + inner;
 }
 
 /* ---------- 部首 ---------- */
