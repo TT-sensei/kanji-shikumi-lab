@@ -433,6 +433,11 @@ def fix_nikuzuki(recs):
                 if c["rad"]:
                     c["label"] = "にくづき"
             r["radicalName"] = "にくづき"
+        if r["kanji"] in ("然", "燃", "筋", "骨"):
+            # 部首ではないが、唱え歌で「にく」と呼ばれていた月形パーツ（肉の変形）も「にくづき」に統一
+            for c in r["components"]:
+                if c["el"] == "月":
+                    c["label"] = "にくづき"
 
 fix_nikuzuki(records)
 (OUT / "kanji1.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
