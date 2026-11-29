@@ -18,17 +18,18 @@
   <!-- トップ -->
   <section id="view-top" class="view">
     <div class="hero card">
-      <img class="hero-img" src="img/top-scene.png" alt="ナビキャラたちが国語の学習をしているところ">
+      <img class="hero-img" src="https://tt-sensei.github.io/navi-character-/assets/web/groups/daily/group-daily-study.webp" alt="ナビキャラたちが いっしょに 勉強しているところ">
       <div class="hero-text">
         <h1>漢字のしくみラボ</h1>
         <p class="hero-lead">漢字を パーツに 分けて、組み立てて、<br>しくみから おぼえる 学習アプリ。</p>
-        <p class="badge-proto">プロトタイプ：全学年の 1026字で おためし中</p>
+        <p class="badge-proto">配当漢字 全1026字</p>
+        <div id="totalProgress"></div>
       </div>
     </div>
     <div class="grade-grid" id="gradeGrid"></div>
     <div class="top-sub">
       <button class="subbtn" id="btnParts">🧩 パーツずかん</button>
-      <button class="subbtn" id="btnLearn">🎴 パーツ・部首をおぼえる</button>
+      <button class="subbtn" id="btnLearn">🎴 パーツ・部首クイズ</button>
       <button class="subbtn" id="btnSources">📖 出典・ライセンス</button>
       <button class="subbtn" id="btnExport">💾 きろくを 保存</button>
       <button class="subbtn" id="btnImport">📂 きろくを 読む</button>
@@ -145,19 +146,8 @@
   </section>
 </main>
 <div id="fx" aria-hidden="true"></div>
-<script src="data/kanji1.js"></script>
-<script src="data/kanji2.js"></script>
-<script src="data/kanji3.js"></script>
-<script src="data/kanji4.js"></script>
-<script src="data/kanji5.js"></script>
-<script src="data/kanji6.js"></script>
-<script src="original/text1.js"></script>
-<script src="original/text2.js"></script>
-<script src="original/text3.js"></script>
-<script src="original/text4.js"></script>
-<script src="original/text5.js"></script>
-<script src="original/text6.js"></script>
 <script src="https://tt-sensei.github.io/edu-effects/js/edu-effects.js"></script>
+<script src="data/kanji-index.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

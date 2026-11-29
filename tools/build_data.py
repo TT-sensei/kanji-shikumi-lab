@@ -1135,3 +1135,9 @@ STROKE_SPLITS6 = {
 }
 STRUCT_OVERRIDES6 = {}
 records6 = build_grade(6, order6, readings6, examples6, USER6, ALIAS6, STROKE_SPLITS6, STRUCT_OVERRIDES6)
+
+# トップ画面の進捗表示用インデックス（学年→漢字の並びだけの軽いファイル）
+_idx = {1: "".join(order), 2: "".join(order2), 3: "".join(order3),
+        4: "".join(order4), 5: "".join(order5), 6: "".join(order6)}
+(OUT / "kanji-index.js").write_text("window.KSL_INDEX = " + json.dumps(_idx, ensure_ascii=False) + ";\n", encoding="utf-8")
+print("wrote kanji-index.js")

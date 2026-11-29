@@ -1,7 +1,31 @@
 "use strict";
 /* 漢字のしくみラボ（仮称） プロトタイプ: 全学年 1026字 */
-const GRADE_DATA = {1: window.KSL_G1 || [], 2: window.KSL_G2 || [], 3: window.KSL_G3 || [], 4: window.KSL_G4 || [], 5: window.KSL_G5 || [], 6: window.KSL_G6 || []};
-const GRADE_TEXT = {1: window.KSL_TEXT || {}, 2: window.KSL_TEXT2 || {}, 3: window.KSL_TEXT3 || {}, 4: window.KSL_TEXT4 || {}, 5: window.KSL_TEXT5 || {}, 6: window.KSL_TEXT6 || {}};
+const GRADE_DATA = {1: [], 2: [], 3: [], 4: [], 5: [], 6: []};
+const GRADE_TEXT = {1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}};
+const GRADE_KANJI = window.KSL_INDEX || {};
+const loadedGrades = new Set();
+const _loading = {};
+let _prefetched = false;
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = src; sc.onload = res; sc.onerror = rej;
+    document.head.appendChild(sc);
+  });
+}
+async function ensureGrade(g){
+  if(loadedGrades.has(g)) return;
+  if(!_loading[g]) _loading[g] = (async () => {
+    await loadScript(`data/kanji${g}.js`);
+    await loadScript(`original/text${g}.js`);
+    GRADE_DATA[g] = window["KSL_G" + g] || [];
+    GRADE_TEXT[g] = window[g === 1 ? "KSL_TEXT" : "KSL_TEXT" + g] || {};
+    loadedGrades.add(g);
+    if(!_prefetched){ _prefetched = true; setTimeout(() => { ensureAll(); }, 1500); }
+  })();
+  return _loading[g];
+}
+async function ensureAll(){ await Promise.all([1, 2, 3, 4, 5, 6].map(g => ensureGrade(g))); }
 let curGrade = 1;
 let DATA = GRADE_DATA[1];
 let TEXT = GRADE_TEXT[1];
@@ -248,21 +272,35 @@ function formulaOf(rec){
 }
 
 /* ---------- トップ ---------- */
+function gradeStats(gr){
+  const chars = (GRADE_KANJI[gr] || "").split("");
+  const c = {total: chars.length, t: 0, b: 0, k: 0, s: 0, r: 0};
+  chars.forEach(ch => { const x = st(ch); if(x.t) c.t++; if(x.b) c.b++; if(x.k) c.k++; if(x.s) c.s++; if(x.r) c.r++; });
+  return c;
+}
 function renderTop(){
   const g = document.getElementById("gradeGrid");
-  let html = "";
+  let html = ""; let totT = 0, totAll = 0;
   for(let gr = 1; gr <= 6; gr++){
-    const d = GRADE_DATA[gr];
-    if(d && d.length){
-      html += `<button class="grade-card" data-grade="${gr}">${gr}年生<span class="gstars">しゅうとく ★ ${learnedCount(d)} / ${d.length}</span></button>`;
-    } else {
-      html += `<button class="grade-card disabled" disabled>${gr}年生<span class="soon">じゅんびちゅう</span></button>`;
-    }
+    const gs = gradeStats(gr);
+    totT += gs.t; totAll += gs.total;
+    const pct = gs.total ? Math.round(gs.t / gs.total * 100) : 0;
+    html += `<button class="grade-card" data-grade="${gr}">${gr}年生<span class="gstars">しゅうとく ★ ${gs.t} / ${gs.total}</span><span class="gbar"><span class="gbar-fill" style="width:${pct}%"></span></span><span class="gmodes">ぶんかい ${gs.b} ・ くみたて ${gs.k} ・ こうぞう ${gs.s} ・ ぶしゅ ${gs.r}</span></button>`;
   }
   g.innerHTML = html;
-  g.querySelectorAll(".grade-card[data-grade]").forEach(b => b.addEventListener("click", () => {
+  const tp = document.getElementById("totalProgress");
+  if(tp){
+    const pct = totAll ? Math.round(totT / totAll * 100) : 0;
+    tp.innerHTML = `<span class="tp-label">ぜんぶの しんちょく ★ ${totT} / ${totAll}（${pct}%）</span><span class="gbar big"><span class="gbar-fill" style="width:${pct}%"></span></span>`;
+  }
+  g.querySelectorAll(".grade-card[data-grade]").forEach(b => b.addEventListener("click", async () => {
     sndTap();
     curGrade = Number(b.dataset.grade);
+    if(!loadedGrades.has(curGrade)){
+      b.classList.add("loading");
+      const stEl = b.querySelector(".gstars"); if(stEl) stEl.textContent = "よみこみ中…";
+      await ensureGrade(curGrade);
+    }
     DATA = GRADE_DATA[curGrade];
     TEXT = GRADE_TEXT[curGrade];
     renderGrade();
@@ -281,7 +319,7 @@ function renderGrade(){
       <span class="micon">${M.icon}</span>
       <span class="mname"><ruby>${M.name}<rt>${M.ruby}</rt></ruby></span>
       <span class="mdesc">${M.desc}</span>
-      <span class="mdone">${m === "test" ? "グループ 4つから ランダム" : `できた ${modeCount(m)} / ${DATA.length}`}</span></button>`;
+      <span class="mdone">${m === "test" ? `しゅうとく ★ ${learnedCount()} / ${DATA.length}` : `できた ${modeCount(m)} / ${DATA.length}`}</span></button>`;
   }).join("");
   mg.querySelectorAll(".mode-card").forEach(b => b.addEventListener("click", () => {
     sndTap();
@@ -755,14 +793,14 @@ function renderParts(){
     .sort((a, b) => b[2].length - a[2].length);
   const el = document.getElementById("partsList");
   el.innerHTML = list.map(([name, v, ks]) =>
-    `<button class="part-chip" data-p="${esc(name)}">${svgPart(v.comp)}<span class="plabel">${esc(name)}</span><span class="pcount">${ks.length}字</span></button>`).join("");
+    `<button class="part-chip" data-p="${esc(name)}">${svgPart(v.comp)}<span class="plabel">${esc(dispPartName(name))}</span><span class="pcount">${ks.length}字</span></button>`).join("");
   document.getElementById("partDetail").classList.add("hidden");
   el.querySelectorAll(".part-chip").forEach(b => b.addEventListener("click", () => {
     const v = map.get(b.dataset.p);
     const ks = partsFilter === 0 ? v.kanjis : v.kanjis.filter(x => x.g === partsFilter);
     const d = document.getElementById("partDetail");
     d.classList.remove("hidden");
-    d.innerHTML = `<h3>「${esc(b.dataset.p)}」が 入っている 漢字</h3><div class="chip-row">${ks.map(x =>
+    d.innerHTML = `<h3>「${esc(dispPartName(b.dataset.p))}」が 入っている 漢字</h3><div class="chip-row">${ks.map(x =>
       `<button class="chip" data-k="${x.k}" data-g="${x.g}">${x.k}${partsFilter === 0 ? `<small> ${x.g}年</small>` : ""}</button>`).join("")}</div>`;
     d.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => gotoKanji({kanji: c.dataset.k, grade: Number(c.dataset.g)})));
     d.scrollIntoView({behavior:"smooth"});
@@ -770,9 +808,11 @@ function renderParts(){
   showView("view-parts");
 }
 
+function dispPartName(nm){ return nm === "囗" ? "囗（かこい）" : nm; }
 /* ---------- パーツ・部首をおぼえる ---------- */
 const LEARN = {kind:null, items:[], idx:0, score:0, wrong:[], pool:[], allRecs:[]};
-function startLearn(kind){
+async function startLearn(kind){
+  await ensureAll();
   LEARN.kind = kind; LEARN.idx = 0; LEARN.score = 0; LEARN.wrong = [];
   if(kind === "parts"){
     const entries = [...partsMap().entries()].filter(([, v]) => v.kanjis.length >= 3);
@@ -811,7 +851,7 @@ function askPart(q){
   setGuide("normal", "この パーツの 名前は どれかな？");
   stage.innerHTML = `<div class="learn-part">${svgPart(q.comp)}</div><div class="ib-sub">この パーツの 名前は？</div>`;
   const opts = shuffle([q.name].concat(shuffle(LEARN.pool.filter(n => n !== q.name)).slice(0, 3)));
-  panel.innerHTML = `<div class="opt-grid">${opts.map(n => `<button class="optbtn" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><div id="learnResult"></div>`;
+  panel.innerHTML = `<div class="opt-grid">${opts.map(n => `<button class="optbtn" data-n="${esc(n)}">${esc(dispPartName(n))}</button>`).join("")}</div><div id="learnResult"></div>`;
   panel.querySelectorAll(".optbtn").forEach(b => b.addEventListener("click", () => {
     const good = b.dataset.n === q.name;
     panel.querySelectorAll(".optbtn").forEach(x => { x.disabled = true; if(x.dataset.n === q.name) x.classList.add("correct"); });
@@ -894,7 +934,7 @@ function init(){
     rd.readAsText(f);
   });
   renderTop();
-  document.getElementById("btnParts").addEventListener("click", () => { sndTap(); renderParts(); });
+  document.getElementById("btnParts").addEventListener("click", async () => { sndTap(); await ensureAll(); renderParts(); });
   document.getElementById("btnLearn").addEventListener("click", () => { sndTap(); showView("view-learn"); });
   document.querySelectorAll("#view-learn [data-deck]").forEach(b => b.addEventListener("click", () => { sndTap(); startLearn(b.dataset.deck); }));
   document.getElementById("btnSources").addEventListener("click", () => { sndTap(); showView("view-sources"); });

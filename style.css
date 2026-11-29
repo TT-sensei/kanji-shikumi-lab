@@ -29,16 +29,16 @@ main{flex:1; min-height:0; overflow-y:auto; width:100%; max-width:1180px; margin
 .card{background:var(--card); border:2px solid var(--line); border-radius:var(--radius); padding:16px;}
 
 /* トップ */
-.hero{display:flex; gap:20px; align-items:center; padding:18px 22px;}
-.hero-img{width:340px; max-width:42%; border-radius:12px; object-fit:cover;}
+.hero{display:flex; gap:20px; align-items:center; padding:14px 22px;}
+.hero-img{width:295px; max-width:42%; border-radius:12px; object-fit:cover;}
 .hero-text h1{margin:0 0 8px; font-size:40px; color:var(--primary-d); letter-spacing:.03em;}
 .hero-lead{font-size:19px; line-height:1.6; margin:0 0 10px;}
-.badge-proto{display:inline-block; background:#fff3cf; border:2px solid var(--accent);
+.badge-proto{display:inline-block; background:#eef2ff; border:2px solid var(--primary); color:var(--primary-d);
   border-radius:999px; padding:4px 14px; font-weight:700; font-size:15px; margin:0;}
 .grade-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
 .grade-card{
   border:3px solid var(--primary); background:#fff; border-radius:var(--radius);
-  padding:18px 10px; font-size:24px; font-weight:700; min-height:104px;
+  padding:13px 10px; font-size:24px; font-weight:700; min-height:96px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
 }
 .grade-card .gstars{font-size:16px; color:var(--primary-d); font-weight:700;}
@@ -102,7 +102,7 @@ main{flex:1; min-height:0; overflow-y:auto; width:100%; max-width:1180px; margin
 svg .comp{cursor:pointer;}
 svg .comp.dim{opacity:.18;}
 .prompt-reading{font-size:30px; font-weight:800; text-align:center; line-height:1.35;}
-.prompt-ex{font-size:19px; text-align:center; line-height:1.6; background:#f4f7ff; border-radius:12px; padding:10px 12px;}
+.prompt-ex{font-size:19px; text-align:center; line-height:1.5; background:#f4f7ff; border-radius:12px; padding:7px 12px;}
 .prompt-ex .blank{color:var(--bad); font-weight:800;}
 
 /* パネル部品 */
@@ -135,7 +135,7 @@ svg .comp.dim{opacity:.18;}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
 /* 組み立て（2次元配置） */
-.slotframe{position:relative; width:min(400px, 88%); aspect-ratio:1/1; margin:2px auto;}
+.slotframe{position:relative; width:min(384px, 88%); aspect-ratio:1/1; margin:2px auto;}
 .slot2{
   position:absolute; border:3px dashed #a9b6dd; border-radius:12px; background:transparent;
   display:flex; align-items:center; justify-content:center; padding:2px;
@@ -229,3 +229,14 @@ svg .comp.dim{opacity:.18;}
 .learn-radname{font-size:52px; font-weight:800; text-align:center; color:var(--primary-d); padding:18px 0 6px;}
 .learn-score{font-size:30px; text-align:center;}
 .optbtn.big-kanji{font-size:40px; padding:14px 0;}
+
+/* 進捗バー・トップの見た目 */
+.gbar{display:block; height:10px; background:#dfe6ff; border-radius:99px; overflow:hidden; margin-top:8px;}
+.gbar-fill{display:block; height:100%; background:#37b24d; border-radius:99px; transition:width .4s;}
+.gbar.big{height:14px;}
+.grade-card .gmodes{display:block; font-size:13.5px; color:#5b6b8c; font-weight:700; margin-top:6px;}
+.grade-card.loading{opacity:.55;}
+#totalProgress{margin-top:12px; max-width:520px;}
+.tp-label{font-size:17px; font-weight:800; color:var(--primary-d);}
+.subbtn{white-space:nowrap; font-size:19px;}
+#view-play .play-wrap{padding-bottom:10px;}
