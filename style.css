@@ -222,3 +222,10 @@ svg .comp.dim{opacity:.18;}
   .htitle{font-size:17px;}
   .hbtn{font-size:13px; padding:6px 8px;}
 }
+
+/* おぼえるモード */
+.learn-part{display:flex; justify-content:center; padding:10px 0;}
+.learn-part svg{width:190px; height:190px;}
+.learn-radname{font-size:52px; font-weight:800; text-align:center; color:var(--primary-d); padding:18px 0 6px;}
+.learn-score{font-size:30px; text-align:center;}
+.optbtn.big-kanji{font-size:40px; padding:14px 0;}

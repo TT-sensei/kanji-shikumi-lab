@@ -199,7 +199,7 @@ function svgPart(comp, color){
 }
 
 /* ---------- 画面切り替え ---------- */
-const VIEWS = ["view-top","view-grade","view-picker","view-play","view-parts","view-sources","view-testgroups"];
+const VIEWS = ["view-top","view-grade","view-picker","view-play","view-parts","view-sources","view-testgroups","view-learn"];
 function showView(id){
   VIEWS.forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
   window.scrollTo(0, 0);
@@ -730,7 +730,7 @@ function finishTest(){
 
 /* ---------- パーツずかん ---------- */
 let partsFilter = 0;
-function renderParts(){
+function partsMap(){
   const map = new Map();
   [1, 2, 3, 4, 5, 6].forEach(g => (GRADE_DATA[g] || []).forEach(r => {
     if(r.components.length < 2) return;
@@ -740,6 +740,10 @@ function renderParts(){
       if(!map.get(nm).kanjis.some(x => x.k === r.kanji)) map.get(nm).kanjis.push({k: r.kanji, g});
     });
   }));
+  return map;
+}
+function renderParts(){
+  const map = partsMap();
   const fEl = document.getElementById("partsFilter");
   const countFor = g => { let n = 0; map.forEach(v => { if(v.kanjis.some(x => g === 0 || x.g === g)) n++; }); return n; };
   fEl.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(g =>
@@ -764,6 +768,97 @@ function renderParts(){
     d.scrollIntoView({behavior:"smooth"});
   }));
   showView("view-parts");
+}
+
+/* ---------- パーツ・部首をおぼえる ---------- */
+const LEARN = {kind:null, items:[], idx:0, score:0, wrong:[], pool:[], allRecs:[]};
+function startLearn(kind){
+  LEARN.kind = kind; LEARN.idx = 0; LEARN.score = 0; LEARN.wrong = [];
+  if(kind === "parts"){
+    const entries = [...partsMap().entries()].filter(([, v]) => v.kanjis.length >= 3);
+    LEARN.pool = entries.map(([n]) => n);
+    LEARN.items = shuffle(entries.slice()).slice(0, 10).map(([name, v]) => ({name, comp: v.comp, kanjis: v.kanjis}));
+  } else {
+    const groups = new Map();
+    [1, 2, 3, 4, 5, 6].forEach(g => (GRADE_DATA[g] || []).forEach(r => {
+      if(!r.radicalName) return;
+      if(!groups.has(r.radicalName)) groups.set(r.radicalName, []);
+      groups.get(r.radicalName).push(r);
+    }));
+    LEARN.allRecs = [1, 2, 3, 4, 5, 6].flatMap(g => GRADE_DATA[g] || []);
+    const names = [...groups.keys()].filter(n => groups.get(n).length >= 4);
+    LEARN.items = shuffle(names.slice()).slice(0, 10).map(n => ({name: n, recs: groups.get(n)}));
+  }
+  playBackFn = () => showView("view-learn");
+  showView("view-play");
+  nextLearn();
+}
+function nextLearn(){
+  if(LEARN.idx >= LEARN.items.length){ finishLearn(); return; }
+  document.getElementById("playTitle").textContent = LEARN.kind === "parts" ? "パーツあて" : "部首あて";
+  document.getElementById("playProgress").textContent = `${LEARN.idx + 1} / ${LEARN.items.length} 問目 ・ せいかい ${LEARN.score}`;
+  if(LEARN.kind === "parts") askPart(LEARN.items[LEARN.idx]); else askRadical(LEARN.items[LEARN.idx]);
+}
+function learnNextBtn(){
+  return `<button class="bigbtn" id="btnLearnNext">${LEARN.idx + 1 >= LEARN.items.length ? "けっかを 見る" : "つぎの もんだい →"}</button>`;
+}
+function wireLearnNext(){
+  document.getElementById("btnLearnNext").addEventListener("click", () => { LEARN.idx++; sndTap(); nextLearn(); });
+}
+function askPart(q){
+  const stage = document.getElementById("playStage");
+  const panel = document.getElementById("playPanel");
+  setGuide("normal", "この パーツの 名前は どれかな？");
+  stage.innerHTML = `<div class="learn-part">${svgPart(q.comp)}</div><div class="ib-sub">この パーツの 名前は？</div>`;
+  const opts = shuffle([q.name].concat(shuffle(LEARN.pool.filter(n => n !== q.name)).slice(0, 3)));
+  panel.innerHTML = `<div class="opt-grid">${opts.map(n => `<button class="optbtn" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><div id="learnResult"></div>`;
+  panel.querySelectorAll(".optbtn").forEach(b => b.addEventListener("click", () => {
+    const good = b.dataset.n === q.name;
+    panel.querySelectorAll(".optbtn").forEach(x => { x.disabled = true; if(x.dataset.n === q.name) x.classList.add("correct"); });
+    if(good){ LEARN.score++; sndGood(); setGuide("happy", "せいかい！ その 調子。"); }
+    else { b.classList.add("wrong"); sndBad(); setGuide("think", `こたえは「${q.name}」だよ。形を よく 見て 覚えよう。`); LEARN.wrong.push(`パーツ「${q.name}」`); }
+    document.getElementById("learnResult").innerHTML =
+      `<div class="${good ? "result-good" : "result-bad"}">${good ? "せいかい！" : "ざんねん"} パーツ「${esc(q.name)}」</div>
+       <div class="info-box"><div class="ib-sub">入っている 漢字：${q.kanjis.slice(0, 6).map(x => x.k).join("・")}${q.kanjis.length > 6 ? " ほか" : ""}</div></div>` + learnNextBtn();
+    wireLearnNext();
+  }));
+}
+function askRadical(q){
+  const stage = document.getElementById("playStage");
+  const panel = document.getElementById("playPanel");
+  const target = q.recs[Math.floor(Math.random() * q.recs.length)];
+  const others = shuffle(LEARN.allRecs.filter(r => r.radicalName !== q.name)).slice(0, 3);
+  const opts = shuffle([target].concat(others));
+  setGuide("normal", "その部首が つく 漢字は どれかな？");
+  stage.innerHTML = `<div class="learn-radname">${esc(q.name)}</div><div class="ib-sub">部首「${esc(q.name)}」が つく 漢字は どれ？</div>`;
+  panel.innerHTML = `<div class="opt-grid">${opts.map(r => `<button class="optbtn big-kanji" data-k="${r.kanji}">${r.kanji}</button>`).join("")}</div><div id="learnResult"></div>`;
+  panel.querySelectorAll(".optbtn").forEach(b => b.addEventListener("click", () => {
+    const good = b.dataset.k === target.kanji;
+    panel.querySelectorAll(".optbtn").forEach(x => { x.disabled = true; if(x.dataset.k === target.kanji) x.classList.add("correct"); });
+    if(good){ LEARN.score++; sndGood(); setGuide("happy", "せいかい！"); }
+    else { b.classList.add("wrong"); sndBad(); setGuide("think", `「${target.kanji}」が こたえだよ。赤い パーツを 見てみよう。`); LEARN.wrong.push(`部首「${q.name}」`); }
+    stage.innerHTML = svgKanji(target, {radical:true, radicalAll: target.radicalState === "whole"}) +
+      `<div class="ib-sub">「${target.kanji}」の 部首は「${esc(q.name)}」（${esc(target.radicalPosType)}）</div>`;
+    document.getElementById("learnResult").innerHTML =
+      `<div class="${good ? "result-good" : "result-bad"}">${good ? "せいかい！" : "ざんねん"} こたえは「${target.kanji}」</div>
+       <div class="info-box"><div class="ib-sub">同じ 部首の 漢字：${q.recs.slice(0, 8).map(r => r.kanji).join("・")}${q.recs.length > 8 ? " ほか" : ""}</div></div>` + learnNextBtn();
+    wireLearnNext();
+  }));
+}
+function finishLearn(){
+  const stage = document.getElementById("playStage");
+  const panel = document.getElementById("playPanel");
+  document.getElementById("playProgress").textContent = "けっか";
+  stage.innerHTML = `<div class="result-good learn-score">${LEARN.items.length}問中 ${LEARN.score}問 せいかい！</div>`;
+  if(LEARN.score === LEARN.items.length){ celebrate(); setGuide("celeb", "全問 せいかい！ パーツ・部首マスターだね。"); }
+  else setGuide("happy", "おつかれさま！ まちがえた ものは 下で 確認してね。");
+  panel.innerHTML = `${LEARN.wrong.length
+    ? `<div class="info-box"><div class="ib-title">まちがえた もの</div><div class="ib-sub">${LEARN.wrong.map(w => esc(w)).join("、")}</div></div>`
+    : `<div class="info-box"><div class="ib-sub">ぜんぶ せいかい！ すごいね。</div></div>`}
+    <button class="bigbtn" id="btnLearnAgain">もう一度</button>
+    <button class="bigbtn sub" id="btnLearnBack">デッキを えらぶ</button>`;
+  document.getElementById("btnLearnAgain").addEventListener("click", () => { sndTap(); startLearn(LEARN.kind); });
+  document.getElementById("btnLearnBack").addEventListener("click", () => { sndTap(); showView("view-learn"); });
 }
 
 /* ---------- 出典・初期化 ---------- */
@@ -800,6 +895,8 @@ function init(){
   });
   renderTop();
   document.getElementById("btnParts").addEventListener("click", () => { sndTap(); renderParts(); });
+  document.getElementById("btnLearn").addEventListener("click", () => { sndTap(); showView("view-learn"); });
+  document.querySelectorAll("#view-learn [data-deck]").forEach(b => b.addEventListener("click", () => { sndTap(); startLearn(b.dataset.deck); }));
   document.getElementById("btnSources").addEventListener("click", () => { sndTap(); showView("view-sources"); });
   document.getElementById("btnHome").addEventListener("click", () => { renderTop(); showView("view-top"); });
   const bs = document.getElementById("btnSound");

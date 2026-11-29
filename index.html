@@ -28,6 +28,7 @@
     <div class="grade-grid" id="gradeGrid"></div>
     <div class="top-sub">
       <button class="subbtn" id="btnParts">🧩 パーツずかん</button>
+      <button class="subbtn" id="btnLearn">🎴 パーツ・部首をおぼえる</button>
       <button class="subbtn" id="btnSources">📖 出典・ライセンス</button>
       <button class="subbtn" id="btnExport">💾 きろくを 保存</button>
       <button class="subbtn" id="btnImport">📂 きろくを 読む</button>
@@ -99,6 +100,29 @@
     <div id="partsFilter" class="chip-row"></div>
     <div id="partsList" class="parts-list"></div>
     <div class="card hidden" id="partDetail"></div>
+  </section>
+
+  <!-- おぼえる -->
+  <section id="view-learn" class="view hidden">
+    <div class="view-head">
+      <button class="backbtn" data-back="top">← もどる</button>
+      <h2>パーツ・部首をおぼえる</h2>
+    </div>
+    <p class="ib-sub">カードクイズで くりかえし 練習して、パーツと 部首を 覚えよう。1回 10問だよ。</p>
+    <div class="mode-grid">
+      <button class="mode-card" data-deck="parts">
+        <span class="micon">🧩</span>
+        <span class="mname">パーツあて</span>
+        <span class="mdesc">パーツの 形を 見て、名前を 当てる</span>
+        <span class="mdone">3つ以上の 漢字に 入る パーツから 出題</span>
+      </button>
+      <button class="mode-card" data-deck="radicals">
+        <span class="micon">🎴</span>
+        <span class="mname">部首あて</span>
+        <span class="mdesc">部首の 名前から、その部首の 漢字を 当てる</span>
+        <span class="mdone">全学年の 漢字から 出題</span>
+      </button>
+    </div>
   </section>
 
   <!-- 出典 -->
