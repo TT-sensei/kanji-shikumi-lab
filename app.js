@@ -1,5 +1,5 @@
 "use strict";
-/* 漢字のしくみラボ（仮称） プロトタイプ: 全学年 1026字 */
+/* 漢字クラフト: 全学年 1026字 */
 const GRADE_DATA = {1: [], 2: [], 3: [], 4: [], 5: [], 6: []};
 const GRADE_TEXT = {1: {}, 2: {}, 3: {}, 4: {}, 5: {}, 6: {}};
 const GRADE_KANJI = window.KSL_INDEX || {};
