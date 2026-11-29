@@ -469,6 +469,12 @@ function playBunkai(rec){
 
 /* ---------- 組み立て ---------- */
 function shuffle(a){ for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function samePart(a, b){
+  if(!a || !b) return false;
+  if(a.id === b.id) return true;
+  // 同じ名前で画数も同じパーツ（三の「一」、森の「木」など）は入れ替えても正解にする
+  return !!(a.own && b.own && a.label === b.label && (a.d || []).length === (b.d || []).length);
+}
 function playKumitate(rec, opts){
   const isTest = !!(opts && opts.test);
   const stage = document.getElementById("playStage");
@@ -561,7 +567,7 @@ function playKumitate(rec, opts){
     <div id="judgeArea"><button class="bigbtn" id="btnJudge" disabled>できた！</button></div>`;
   renderAll();
   document.getElementById("btnJudge").addEventListener("click", () => {
-    const allOk = placed.every((p, i) => p && p.id === own[i].id);
+    const allOk = placed.every((p, i) => p && samePart(p, own[i]));
     if(isTest){ testJudge(rec, allOk); return; }
     if(allOk){
       setSt(rec.kanji, "k");
@@ -575,7 +581,7 @@ function playKumitate(rec, opts){
       sndBad(); setGuide("think", "うーん、ちがう パーツが あるみたい。赤い わくと、場所を 見直してみよう。");
       if(!store.mistakes.includes(rec.kanji)){ store.mistakes.push(rec.kanji); saveStore(); }
       document.querySelectorAll(".slot2").forEach((s, i) => {
-        if(placed[i] && placed[i].id !== own[i].id) s.classList.add("badslot");
+        if(placed[i] && !samePart(placed[i], own[i])) s.classList.add("badslot");
       });
       document.getElementById("judgeArea").insertAdjacentHTML("beforeend", `<div class="result-bad">ちがう パーツが あるよ。赤い わくを 見直してね。</div>`);
       setTimeout(() => { const rb = document.querySelector(".result-bad"); if(rb) rb.remove(); }, 2600);
