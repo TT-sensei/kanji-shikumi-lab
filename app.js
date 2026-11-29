@@ -826,8 +826,10 @@ async function startLearn(kind){
       groups.get(r.radicalName).push(r);
     }));
     LEARN.allRecs = [1, 2, 3, 4, 5, 6].flatMap(g => GRADE_DATA[g] || []);
-    const names = [...groups.keys()].filter(n => groups.get(n).length >= 4);
-    LEARN.items = shuffle(names.slice()).slice(0, 10).map(n => ({name: n, recs: groups.get(n)}));
+    LEARN.groups = groups;
+    LEARN.pool = [...groups.keys()].filter(n => groups.get(n).length >= 4);
+    const targets = LEARN.allRecs.filter(r => r.radicalState !== "name" && LEARN.pool.includes(r.radicalName));
+    LEARN.items = shuffle(targets.slice()).slice(0, 10);
   }
   playBackFn = () => showView("view-learn");
   showView("view-play");
@@ -863,25 +865,24 @@ function askPart(q){
     wireLearnNext();
   }));
 }
-function askRadical(q){
+function askRadical(rec){
   const stage = document.getElementById("playStage");
   const panel = document.getElementById("playPanel");
-  const target = q.recs[Math.floor(Math.random() * q.recs.length)];
-  const others = shuffle(LEARN.allRecs.filter(r => r.radicalName !== q.name)).slice(0, 3);
-  const opts = shuffle([target].concat(others));
-  setGuide("normal", "その部首が つく 漢字は どれかな？");
-  stage.innerHTML = `<div class="learn-radname">${esc(q.name)}</div><div class="ib-sub">部首「${esc(q.name)}」が つく 漢字は どれ？</div>`;
-  panel.innerHTML = `<div class="opt-grid">${opts.map(r => `<button class="optbtn big-kanji" data-k="${r.kanji}">${r.kanji}</button>`).join("")}</div><div id="learnResult"></div>`;
+  const name = rec.radicalName;
+  const group = LEARN.groups.get(name) || [rec];
+  setGuide("normal", "赤い パーツは 部首だよ。その 名前は どれかな？");
+  stage.innerHTML = svgKanji(rec, {radical:true, radicalAll: rec.radicalState === "whole"}) +
+    `<div class="ib-sub">「${rec.kanji}」の 赤い パーツ（部首）の 名前は？</div>`;
+  const opts = shuffle([name].concat(shuffle(LEARN.pool.filter(n => n !== name)).slice(0, 3)));
+  panel.innerHTML = `<div class="opt-grid">${opts.map(n => `<button class="optbtn" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div><div id="learnResult"></div>`;
   panel.querySelectorAll(".optbtn").forEach(b => b.addEventListener("click", () => {
-    const good = b.dataset.k === target.kanji;
-    panel.querySelectorAll(".optbtn").forEach(x => { x.disabled = true; if(x.dataset.k === target.kanji) x.classList.add("correct"); });
+    const good = b.dataset.n === name;
+    panel.querySelectorAll(".optbtn").forEach(x => { x.disabled = true; if(x.dataset.n === name) x.classList.add("correct"); });
     if(good){ LEARN.score++; sndGood(); setGuide("happy", "せいかい！"); }
-    else { b.classList.add("wrong"); sndBad(); setGuide("think", `「${target.kanji}」が こたえだよ。赤い パーツを 見てみよう。`); LEARN.wrong.push(`部首「${q.name}」`); }
-    stage.innerHTML = svgKanji(target, {radical:true, radicalAll: target.radicalState === "whole"}) +
-      `<div class="ib-sub">「${target.kanji}」の 部首は「${esc(q.name)}」（${esc(target.radicalPosType)}）</div>`;
+    else { b.classList.add("wrong"); sndBad(); setGuide("think", `こたえは「${name}」だよ。形と 名前を セットで 覚えよう。`); LEARN.wrong.push(`部首「${name}」`); }
     document.getElementById("learnResult").innerHTML =
-      `<div class="${good ? "result-good" : "result-bad"}">${good ? "せいかい！" : "ざんねん"} こたえは「${target.kanji}」</div>
-       <div class="info-box"><div class="ib-sub">同じ 部首の 漢字：${q.recs.slice(0, 8).map(r => r.kanji).join("・")}${q.recs.length > 8 ? " ほか" : ""}</div></div>` + learnNextBtn();
+      `<div class="${good ? "result-good" : "result-bad"}">${good ? "せいかい！" : "ざんねん"} 部首は「${esc(name)}」（${esc(rec.radicalPosType)}）</div>
+       <div class="info-box"><div class="ib-sub">同じ 部首の 漢字：${group.slice(0, 8).map(r => r.kanji).join("・")}${group.length > 8 ? " ほか" : ""}</div></div>` + learnNextBtn();
     wireLearnNext();
   }));
 }
