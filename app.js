@@ -278,7 +278,23 @@ function gradeStats(gr){
   chars.forEach(ch => { const x = st(ch); if(x.t) c.t++; if(x.b) c.b++; if(x.k) c.k++; if(x.s) c.s++; if(x.r) c.r++; });
   return c;
 }
+/* スタート画面のナビ（開くたびランダムの1人。顔＋ひとこと） */
+const TOP_GUIDE_LINES = [
+  "バトルで あそぶ？ パズルで まなぶ？ どっちから いく？",
+  "カードを くみあわせて、かんじを クラフトしてみよう！",
+  "パズルで パーツを おぼえたら、バトルで 試してみよう！"
+];
+function renderTopGuide(){
+  const img = document.getElementById("topGuideImg");
+  if(img){ img.src = FACE.normal; img.alt = GUIDE_CHAR.name; }
+  const gl = document.getElementById("topGuideLine");
+  if(gl) gl.textContent = TOP_GUIDE_LINES[Math.floor(Math.random() * TOP_GUIDE_LINES.length)];
+}
 function renderTop(){
+  // スタート画面は2つの入り口だけ。パズル（学年グリッド）は「クラフトパズル！」で開く。
+  const pa = document.getElementById("puzzleArea");
+  if(pa) pa.classList.add("hidden");
+  renderTopGuide();
   const g = document.getElementById("gradeGrid");
   let html = ""; let totT = 0, totAll = 0;
   for(let gr = 1; gr <= 6; gr++){
@@ -915,6 +931,11 @@ function init(){
     gi.onerror = () => { const sp = document.createElement("span"); sp.className = "guide-fallback"; sp.textContent = GUIDE_CHAR.name.slice(0, 1); gi.replaceWith(sp); };
     gi.src = FACE.normal; gi.alt = GUIDE_CHAR.name;
   }
+  // スタート画面のナビも同じフォールバック（画像が読めないときは頭文字の丸）
+  const tg = document.getElementById("topGuideImg");
+  if(tg){
+    tg.onerror = () => { const sp = document.createElement("span"); sp.className = "guide-fallback"; sp.textContent = GUIDE_CHAR.name.slice(0, 1); tg.replaceWith(sp); };
+  }
   document.getElementById("btnExport").addEventListener("click", () => {
     sndTap();
     const blob = new Blob([JSON.stringify(store, null, 1)], {type:"application/json"});
@@ -941,6 +962,12 @@ function init(){
     rd.readAsText(f);
   });
   renderTop();
+  document.getElementById("btnPuzzle").addEventListener("click", () => {
+    sndTap();
+    const pa = document.getElementById("puzzleArea");
+    pa.classList.remove("hidden");
+    pa.scrollIntoView({behavior: "smooth", block: "start"});
+  });
   document.getElementById("btnParts").addEventListener("click", async () => { sndTap(); await ensureAll(); renderParts(); });
   document.getElementById("btnLearn").addEventListener("click", () => { sndTap(); showView("view-learn"); });
   document.querySelectorAll("#view-learn [data-deck]").forEach(b => b.addEventListener("click", () => { sndTap(); startLearn(b.dataset.deck); }));

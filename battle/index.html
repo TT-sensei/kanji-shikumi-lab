@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🧩 かんじカードクラフト DX</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<style>
+  :root {
+    --bg-top: #fcf5e3;
+    --bg-mid: #f7e6c4;
+    --bg-bot: #eed19c;
+    --wood-dark: #5c3a18;
+    --wood-mid: #8c5828;
+    --wood-light: #d7a86e;
+    --paper: #fffdf7;
+    --ink: #382613;
+    --accent: #e86f0c;
+    --accent-dark: #b85004;
+    --green: #3f9c35;
+    --green-dark: #2a6e22;
+    --blue: #2f80c4;
+    --blue-dark: #1f5a8c;
+    --gold: #f5b700;
+    --silver: #90a4ae;
+    --shadow-soft: 0 6px 18px rgba(92, 58, 24, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,0.55) 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(255,220,150,0.45) 0%, transparent 50%),
+      linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    color: var(--ink);
+    user-select: none;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; transition: transform .1s ease, filter .15s ease, box-shadow .1s ease; }
+  button:active:not(:disabled) { transform: translateY(3px); }
+
+  #fxCanvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 90;
+  }
+
+  #app {
+    height: 100dvh; display: flex; flex-direction: column;
+    max-width: 1200px; margin: 0 auto; padding: 8px 12px; position: relative; z-index: 1;
+  }
+
+  /* ---------- 共通パネル・ボタン ---------- */
+  .card-panel {
+    background: var(--paper);
+    border-radius: 20px;
+    border: 2px solid rgba(215, 168, 110, 0.55);
+    box-shadow: var(--shadow-soft);
+  }
+  .big-btn {
+    background: linear-gradient(180deg, #ff9933 0%, var(--accent) 100%);
+    color: #fff; font-size: 21px; font-weight: 800;
+    padding: 13px 28px; border-radius: 999px;
+    box-shadow: 0 5px 0 var(--accent-dark), 0 8px 16px rgba(232,111,12,.3);
+    letter-spacing: .03em;
+  }
+  .big-btn:hover:not(:disabled) { filter: brightness(1.05); }
+  .big-btn:active:not(:disabled) { box-shadow: 0 1px 0 var(--accent-dark); }
+  .big-btn:disabled { background: #d5c7b2; box-shadow: 0 4px 0 #b3a48d; cursor: default; }
+
+  .sub-btn {
+    background: #fff; color: var(--wood-mid); font-size: 15px; font-weight: 800;
+    padding: 8px 15px; border-radius: 999px; border: 2.5px solid #e6b66b;
+    box-shadow: 0 3px 0 #d9a455;
+  }
+  .sub-btn:hover:not(:disabled) { background: #fff8ea; }
+  .sub-btn:active:not(:disabled) { box-shadow: 0 1px 0 #d9a455; }
+  .sub-btn:disabled { opacity: .45; cursor: default; }
+  .sub-btn.active-toggle { background: #fff1d0; border-color: var(--accent); color: var(--accent-dark); }
+  .hidden { display: none !important; }
+
+  /* ---------- トップ画面 ---------- */
+  #home {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 11px; overflow-y: auto; padding: 6px 0;
+  }
+  .title-badge {
+    background: linear-gradient(90deg, #ffdf85, #ffeec2, #ffdf85);
+    border: 2px solid #e0a32e; color: #7c4b00; font-size: 13px; font-weight: 800;
+    padding: 4px 16px; border-radius: 999px; letter-spacing: .08em;
+    box-shadow: 0 2px 6px rgba(180,120,20,.15);
+  }
+  #home h1 {
+    font-size: clamp(28px, 4.8vw, 46px);
+    color: var(--accent);
+    letter-spacing: .04em;
+    text-shadow: 0 3px 0 #fff, 0 5px 12px rgba(180,95,10,.22);
+    display: flex; align-items: center; gap: 8px;
+  }
+  #home .lead { font-size: clamp(14px, 2.2vw, 18px); color: #755224; font-weight: 700; text-align: center; }
+
+  .home-panel { padding: 12px 18px; width: min(740px, 96%); }
+  .home-panel h2 { font-size: 16px; color: #9c5d0c; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    font-size: 16px; font-weight: 800; padding: 8px 14px; border-radius: 999px;
+    background: #fdf1d7; color: #825314; border: 2.5px solid #e8bc74;
+    box-shadow: 0 2px 0 #d9aa5f;
+  }
+  .chip.sel {
+    background: linear-gradient(180deg, #ff9a38, var(--accent));
+    color: #fff; border-color: var(--accent-dark); box-shadow: 0 2px 0 var(--accent-dark);
+  }
+
+  .mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(740px, 96%); }
+  .mode-card.main { grid-column: 1 / -1; padding: 14px 12px; }
+  .mode-card.main .mt { font-size: clamp(19px, 2.8vw, 25px); }
+  .main-badge { background: linear-gradient(90deg, #ff4081, #ff9100); color: #fff; font-size: 12px; padding: 2px 9px; border-radius: 999px; vertical-align: middle; }
+  .mode-card {
+    padding: 12px 8px; text-align: center; border-radius: 18px; background: #fff;
+    box-shadow: var(--shadow-soft); border: 3.5px solid #ebd4ad;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .mode-card.sel {
+    border-color: var(--accent); background: linear-gradient(180deg, #fffdf8, #fff2da);
+    transform: translateY(-2px);
+  }
+  .mode-card .mt { font-size: clamp(16px, 2.3vw, 20px); font-weight: 800; color: var(--accent); }
+  .mode-card .md { font-size: 12.5px; color: #755224; line-height: 1.35; }
+
+  .home-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+  .stats-bar {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center;
+    background: rgba(255,255,255,.78); padding: 7px 16px; border-radius: 999px;
+    border: 2px solid #e6c68e; font-size: 13.5px; font-weight: 800; color: #734e1d;
+  }
+
+  /* ---------- ゲーム画面 ---------- */
+  #game { flex: 1; display: none; flex-direction: column; gap: 6px; min-height: 0; }
+  #game.on { display: flex; }
+
+  .topbar {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; flex-wrap: wrap;
+  }
+  .scorebox { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .scorebox .you { color: var(--accent); }
+  .scorebox .cpu { color: var(--blue); }
+  .combo-badge {
+    background: linear-gradient(135deg, #ff5722, #ff9800); color: #fff;
+    font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    animation: pulseBadge .6s infinite alternate;
+  }
+  @keyframes pulseBadge { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+  .pill-tag {
+    font-size: 14px; color: #7c4f12; background: #fdf0d2; border: 2px solid #ebc482;
+    border-radius: 999px; padding: 4px 12px; font-weight: 800;
+  }
+  .pill-tag.timer-warn { background: #ffe3e0; border-color: #e5534b; color: #b8251e; animation: pulseBadge .4s infinite alternate; }
+  .turn-tag {
+    font-size: 14px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+    background: #ffe0a3; color: #7c4f12;
+  }
+  .turn-tag.cpu-turn { background: #d6e6fa; color: #284b75; }
+  .topbar .spacer { flex: 1; }
+
+  /* お題バー & CPUバー */
+  .sub-strip { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .mission-bar {
+    flex: 1; min-width: 240px;
+    background: linear-gradient(90deg, #fff8e2, #ffefc2);
+    border: 2.5px solid #eab64d; border-radius: 14px;
+    padding: 5px 12px; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 2px 6px rgba(180,120,20,.12);
+  }
+  .mission-tag {
+    background: #e08b00; color: #fff; font-size: 12px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .mission-text { font-size: 14.5px; font-weight: 800; color: #694106; flex: 1; }
+  .mission-reward { font-size: 13px; font-weight: 800; color: #d9530f; white-space: nowrap; }
+
+  #cpuArea {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.72); border: 2px solid #c5daf2;
+    border-radius: 14px; padding: 4px 10px;
+  }
+  .cpu-avatar { font-size: 20px; }
+  .cpu-cards { display: flex; gap: 3px; }
+  .cpu-card {
+    width: 18px; height: 26px; border-radius: 4px;
+    background: linear-gradient(135deg, #6fa0d6, #4b7cb3);
+    border: 1.5px solid #355c8a;
+  }
+  .cpu-say {
+    font-size: 12.5px; font-weight: 800; color: #2b5482;
+    background: #eaf3fc; padding: 2px 8px; border-radius: 10px; max-width: 210px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* 中央クラフトフィールド */
+  #field {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px 12px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at center, #fffdf9 0%, #fff7e6 75%, #fcecd0 100%);
+  }
+  #workbench {
+    display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 6px; padding: 6px 14px; border-radius: 16px;
+    background: rgba(235, 200, 145, 0.25); border: 2px dashed #d4a65e;
+  }
+  .wb-slot {
+    width: 52px; height: 64px; border-radius: 10px; background: #fff;
+    border: 2.5px solid var(--accent); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; box-shadow: 0 3px 0 #d9822b;
+    animation: slotPop .18s ease;
+  }
+  @keyframes slotPop { from { transform: scale(.6); } to { transform: scale(1); } }
+  .wb-slot .wg { font-size: 26px; font-weight: 800; line-height: 1; }
+  .wb-slot .wn { font-size: 9.5px; color: #8c6230; font-weight: 700; }
+  .wb-plus { font-size: 20px; font-weight: 800; color: #b57c32; }
+  .wb-result {
+    min-width: 64px; height: 64px; padding: 0 12px; border-radius: 12px;
+    background: #fff3d6; border: 2.5px solid #e0a32e;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .wb-result.ready {
+    background: linear-gradient(180deg, #e9fae3, #ccf2be); border-color: var(--green);
+    box-shadow: 0 0 14px rgba(63, 156, 53, 0.35);
+  }
+  .wb-result .rk { font-size: 30px; font-weight: 800; color: var(--green-dark); line-height: 1.05; }
+  .wb-result .rp { font-size: 11px; font-weight: 800; color: var(--accent-dark); }
+
+  #fieldInner { text-align: center; max-width: 960px; width: 100%; }
+  #fieldInner .wait-msg { font-size: 19px; color: #9c7a44; font-weight: 700; }
+
+  .crafted-wrap { animation: popKanji .42s cubic-bezier(.22, 1.28, .48, 1); }
+  @keyframes popKanji {
+    0% { transform: scale(.25) rotate(-6deg); opacity: 0; }
+    65% { transform: scale(1.05) rotate(2deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .crafted-top { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .crafted-who { font-size: 14px; font-weight: 800; color: #9c5d0c; }
+  .new-badge {
+    background: linear-gradient(90deg, #ff4081, #ff9100); color: #fff;
+    font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+  }
+  .grade-pill {
+    background: #efe2c8; color: #6e4b1f; font-size: 12px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .crafted-kanji-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 2px 0; }
+  .crafted-kanji {
+    font-size: clamp(72px, 11vh, 108px); line-height: 1.02; color: #2b1b0a; font-weight: 900;
+    text-shadow: 0 4px 0 rgba(220, 175, 100, 0.45);
+    cursor: pointer;
+  }
+  .speak-mini-btn {
+    background: #fff3d6; border: 2px solid #e6a93c; color: #8c5308;
+    font-size: 14px; font-weight: 800; padding: 6px 11px; border-radius: 12px;
+  }
+  .crafted-read { font-size: 16.5px; font-weight: 700; color: #4a3319; }
+  .crafted-chant {
+    font-size: 15.5px; font-weight: 800; color: #7a4b0c;
+    background: #fff6df; display: inline-block; padding: 3px 14px; border-radius: 999px;
+    margin-top: 3px; border: 1.5px solid #edd095;
+  }
+  .crafted-recipe { font-size: 15px; color: #855e28; font-weight: 700; margin-top: 3px; }
+  .crafted-points { font-size: 25px; font-weight: 900; color: var(--accent); margin-top: 2px; }
+  .bonus-tags { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; margin-top: 2px; }
+  .btag {
+    font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: #ffedd1; color: #b84b09; border: 1.5px solid #f2b46d;
+  }
+  .btag.mission { background: #fff3b8; color: #8a5a00; border-color: #e6b800; }
+
+  /* ヒント＆候補バー */
+  #hintBar { min-height: 24px; text-align: center; font-size: 14.5px; color: #8c5a14; font-weight: 800; }
+  #hintBar .miss-part { color: #d63b2f; background: #ffecea; padding: 1px 6px; border-radius: 6px; }
+
+  #craftRow {
+    display: flex; gap: 7px; flex-wrap: wrap; justify-content: center;
+    min-height: 44px; align-items: center;
+  }
+  .craft-chip {
+    font-size: 18px; font-weight: 800;
+    background: linear-gradient(180deg, #f0fbe9, #dcf5ce);
+    color: var(--green-dark); border: 2.5px solid #6bc251;
+    border-radius: 13px; padding: 5px 12px;
+    box-shadow: 0 3px 0 #53a33b;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .craft-chip.mission-hit {
+    border-color: #e6a800; background: linear-gradient(180deg, #fffbe0, #fff0a8);
+    box-shadow: 0 3px 0 #c99000;
+  }
+  .craft-chip .pts { color: var(--accent); font-size: 15px; }
+  .craft-label { font-size: 14px; color: #7d5620; font-weight: 800; }
+  .no-craft { font-size: 14px; color: #9c7e4c; font-weight: 700; }
+
+  /* ---------- 手札エリア ---------- */
+  #handArea { padding: 8px 10px 10px; background: linear-gradient(180deg, #fffdf8, #faeed7); }
+  #handRow { display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap; }
+
+  .pcard {
+    width: 92px; height: 120px; border-radius: 15px;
+    background: linear-gradient(180deg, #ffffff 0%, #fff9ec 100%);
+    border: 3px solid #d4b47c;
+    box-shadow: 0 4px 0 #b8965c, 0 5px 10px rgba(80,50,15,.15);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 5px 4px 6px;
+    position: relative; overflow: hidden;
+    flex: 0 1 92px; min-width: 52px;
+  }
+  .pcard .rarity {
+    font-size: 10px; font-weight: 800; letter-spacing: .04em;
+    color: #9e7b44; align-self: flex-end; line-height: 1;
+  }
+  .pcard .glyph-box {
+    flex: 1; display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .pcard .glyph {
+    font-size: clamp(32px, 5vw, 46px); font-weight: 900; line-height: 1; color: #362310;
+  }
+  .pcard .sub-badge {
+    position: absolute; bottom: 0; right: -8px;
+    font-size: 10px; font-weight: 800; background: #f2dfc0; color: #6e4a1b;
+    padding: 1px 4px; border-radius: 5px;
+  }
+  .pcard .pname {
+    font-size: clamp(10px, 1.5vw, 12px); font-weight: 800; color: #7a5726;
+    background: #f7ead0; padding: 2px 6px; border-radius: 999px;
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* レア度スタイル */
+  .pcard.rare-silver {
+    border-color: #78909c;
+    background: linear-gradient(160deg, #ffffff 0%, #eef5f9 60%, #dce8f0 100%);
+    box-shadow: 0 4px 0 #607d8b, 0 5px 10px rgba(60,90,110,.18);
+  }
+  .pcard.rare-silver .rarity { color: #45687a; }
+  .pcard.rare-gold {
+    border-color: #e6a800;
+    background: linear-gradient(155deg, #fffdf5 0%, #fff2c2 55%, #ffe082 100%);
+    box-shadow: 0 4px 0 #c48800, 0 5px 12px rgba(210,150,0,.25);
+  }
+  .pcard.rare-gold .rarity { color: #b87700; }
+  .pcard.rare-gold::after, .pcard.wild::after {
+    content: ""; position: absolute; inset: -40%;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.75) 50%, transparent 65%);
+    transform: translateX(-100%); animation: shimmer 3.2s infinite;
+    pointer-events: none;
+  }
+  @keyframes shimmer { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+  /* 万能ワイルドカード */
+  .pcard.wild {
+    border-color: #ab47bc;
+    background: linear-gradient(145deg, #fff5fc 0%, #f3e5f5 45%, #e1f5fe 100%);
+    box-shadow: 0 4px 0 #7b1fa2, 0 5px 14px rgba(156,39,176,.28);
+  }
+  .pcard.wild .glyph { color: #8e24aa; }
+  .pcard.wild .rarity { color: #8e24aa; }
+  .pcard.wild .pname { background: #f3d9fa; color: #6a1b9a; }
+
+  /* 選択状態 */
+  .pcard.sel {
+    transform: translateY(-15px) scale(1.03);
+    border-color: var(--accent) !important;
+    box-shadow: 0 6px 0 var(--accent-dark), 0 12px 20px rgba(232,111,12,.35) !important;
+  }
+
+  #actionRow { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .act-btn {
+    font-size: 16.5px; font-weight: 800; padding: 9px 18px; border-radius: 999px;
+    background: linear-gradient(180deg, #5cb2f2, var(--blue));
+    color: #fff; box-shadow: 0 4px 0 var(--blue-dark);
+  }
+  .act-btn:active:not(:disabled) { box-shadow: 0 1px 0 var(--blue-dark); }
+  .act-btn:disabled { background: #cfd8dc; box-shadow: 0 4px 0 #aeb9bd; cursor: default; }
+  .act-btn.craft {
+    background: linear-gradient(180deg, #64c458, var(--green));
+    box-shadow: 0 4px 0 var(--green-dark); font-size: 18px; padding: 10px 24px;
+  }
+  .act-btn.craft:active:not(:disabled) { box-shadow: 0 1px 0 var(--green-dark); }
+  .act-btn.craft:disabled { background: #cfd8dc; box-shadow: 0 4px 0 #aeb9bd; }
+
+  /* ---------- モーダル ---------- */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(54, 35, 14, 0.55);
+    backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; z-index: 60; padding: 12px;
+  }
+  .modal-bg.on { display: flex; }
+  .modal {
+    background: var(--paper); border-radius: 24px; border: 3px solid #e3b974;
+    width: min(920px, 97%); max-height: 92dvh;
+    display: flex; flex-direction: column; padding: 16px 18px;
+    box-shadow: 0 14px 38px rgba(0,0,0,.35);
+  }
+  .modal h2 { font-size: 24px; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .modal .scroll { overflow-y: auto; min-height: 0; padding-right: 4px; flex: 1; }
+  .modal .foot { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+
+  /* 一覧・図鑑 */
+  .list-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  .search-input {
+    padding: 7px 12px; border-radius: 999px; border: 2px solid #deb673;
+    font-family: inherit; font-size: 15px; outline: none; background: #fff; min-width: 170px;
+  }
+  .krow {
+    display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px;
+    padding: 8px 12px; margin-bottom: 6px; border: 2.5px solid #eddcb9;
+    cursor: pointer; transition: transform .1s ease;
+  }
+  .krow:hover { transform: translateX(2px); border-color: #d9a455; }
+  .krow.can { border-color: #6bc251; background: #f2fcee; }
+  .krow.one { border-color: #f0b45a; background: #fffaf0; }
+  .krow .kk { font-size: 38px; font-weight: 900; width: 50px; text-align: center; color: #2b1b0a; }
+  .krow .kmeta { width: 165px; flex: 0 0 165px; }
+  .krow .kmeta .rd { font-size: 13.5px; color: #6e4e20; font-weight: 700; }
+  .krow .kmeta .st { font-size: 13px; font-weight: 800; margin-top: 2px; }
+  .st-can { color: var(--green-dark); } .st-one { color: #b87700; } .st-done { color: #d48800; }
+  .part-chips { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+  .pchip {
+    min-width: 42px; text-align: center; font-size: 18px; font-weight: 800; padding: 3px 7px;
+    border-radius: 9px; background: #fdf1d7; border: 2px solid #d9c08d; color: #5c4016;
+    display: inline-flex; flex-direction: column; align-items: center;
+  }
+  .pchip small { font-size: 9.5px; font-weight: 700; color: #8c6630; }
+  .pchip.have { background: #dff5d6; border-color: #6bc251; }
+  .pchip.miss { background: #fdeceb; border-color: #e08a84; color: #b03a35; }
+
+  /* 図鑑グリッド */
+  .zukan-progress {
+    background: #f5e6c8; border-radius: 999px; height: 22px; overflow: hidden;
+    margin-bottom: 10px; position: relative; border: 2px solid #dfb570;
+  }
+  .zukan-bar {
+    height: 100%; background: linear-gradient(90deg, #ff9933, var(--accent));
+    transition: width .4s ease;
+  }
+  .zukan-pct {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 800; color: #4a2f0c;
+  }
+  .zukan-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 7px;
+  }
+  .zcell {
+    aspect-ratio: 1; border-radius: 13px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-weight: 900;
+    border: 2.5px solid #e6d1aa; background: #f7efe0; color: #b8a382;
+  }
+  .zcell.got {
+    background: linear-gradient(180deg, #ffffff, #fff5de); border-color: #e6a83c;
+    color: #2b1b0a; box-shadow: 0 3px 0 #d4962c; cursor: pointer;
+  }
+  .zcell.got:hover { transform: translateY(-2px); }
+  .zcell .zk { font-size: 30px; line-height: 1.05; }
+  .zcell .zg { font-size: 10px; color: #9c7236; font-weight: 800; }
+
+  .zdetail {
+    background: #fff8e8; border: 2.5px solid #e6b255; border-radius: 16px;
+    padding: 12px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .zdetail .bigk { font-size: 68px; font-weight: 900; line-height: 1; color: #2b1b0a; }
+  .zdetail .info { flex: 1; min-width: 200px; }
+
+  .result-big { font-size: 36px; font-weight: 900; text-align: center; color: var(--accent); margin: 6px 0; }
+  .result-line { font-size: 18px; text-align: center; margin-top: 6px; font-weight: 700; }
+  .howto p { font-size: 16.5px; line-height: 1.65; margin-bottom: 8px; }
+
+  @media (max-width: 720px) {
+    .mode-row { grid-template-columns: 1fr; }
+    .pcard { height: 102px; }
+    .krow .kmeta { width: 118px; flex-basis: 118px; }
+    .wb-slot { width: 42px; height: 54px; }
+    .wb-slot .wg { font-size: 21px; }
+  }
+
+  /* ---------- DX+ 追加スタイル ---------- */
+  .timebar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.7); border: 2px solid #e6c68e; overflow: hidden; }
+  .timebar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #6bc251, #f5b700); transition: width 1s linear; }
+  .timebar.warn i { background: linear-gradient(90deg, #ff7043, #e53935); }
+  .pcard.deal { animation: dealIn .34s cubic-bezier(.22, 1.28, .48, 1) backwards; }
+  @keyframes dealIn { from { transform: translateY(-46px) scale(.7) rotate(-5deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .fx-float {
+    position: fixed; z-index: 95; pointer-events: none; font-weight: 900; font-size: 34px;
+    color: var(--accent); text-shadow: 0 3px 0 #fff, 0 0 12px rgba(255,255,255,.9);
+    transform: translate(-50%, 0); animation: floatUp 1.1s ease-out forwards; white-space: nowrap;
+  }
+  .fx-float.cpu { color: var(--blue); }
+  .fx-float.combo { font-size: 24px; color: #e53935; }
+  @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.6); } 18% { opacity: 1; transform: translate(-50%, -6px) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1); } }
+  .rk-title { font-size: 15px; font-weight: 800; color: #9c5d0c; margin: 12px 0 6px; text-align: center; }
+  .rk-list { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+  .rk-chip {
+    position: relative; background: #fff; border: 2.5px solid #e6b255; border-radius: 13px;
+    padding: 4px 10px 3px; box-shadow: 0 3px 0 #d4962c; display: flex; flex-direction: column; align-items: center; min-width: 58px;
+  }
+  .rk-chip b { font-size: 30px; line-height: 1.05; color: #2b1b0a; }
+  .rk-chip small { font-size: 10.5px; font-weight: 800; color: #8c6230; }
+  .rk-chip.new { border-color: #ff4081; background: #fff4f8; }
+  .rk-chip .n { position: absolute; top: -9px; right: -6px; background: #ff4081; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 6px; }
+  .rk-chip .x { position: absolute; bottom: -8px; right: -6px; background: #8c5828; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 6px; }
+  .zcell { cursor: pointer; }
+  .zdetail .bigk.locked { color: #c8b58f; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+
+  /* ---------- できあがり表示（ひろく・おおきく・左右にわけて ゆったり） ---------- */
+  .crafted-wrap {
+    display: grid; grid-template-columns: minmax(200px, 36%) 1fr; align-items: center;
+    gap: clamp(18px, 3.4vw, 46px); text-align: left; padding: 4px clamp(6px, 2vw, 24px);
+  }
+  /* ナビキャラの顔＋ひとこと（クラフト成功時・結果画面） */
+  .crafted-navi, .result-navi {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff8e8; border: 2px solid #e6b255; border-radius: 14px;
+    padding: 5px 12px 5px 6px; margin-top: 2px;
+  }
+  .crafted-navi img, .result-navi img {
+    width: 52px; height: 52px; object-fit: cover; border-radius: 50%;
+    background: #fff; flex: none;
+  }
+  .crafted-navi span, .result-navi span { font-size: 16px; font-weight: 800; color: #7a4b0c; }
+  .result-navi { margin: 0 0 8px; justify-content: center; }
+  .cw-left { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+  .cw-recipe { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; font-weight: 800; color: #855e28; font-size: 18px; }
+  .rp-chip { background: #fff; border: 2.5px solid #e2b86e; border-radius: 11px; padding: 2px 11px; font-size: 24px; color: #4a3319; box-shadow: 0 2px 0 #cfa25a; }
+  .crafted-kanji-tile {
+    font-size: clamp(110px, 25vh, 220px); line-height: 1.04; padding: 6px clamp(22px, 3vw, 40px) 12px;
+    background: linear-gradient(180deg, #ffffff, #fff6df); border: 4px solid #e6b255; border-radius: 28px;
+    box-shadow: 0 7px 0 #d4962c, 0 12px 26px rgba(160, 100, 20, .22);
+    color: #2b1b0a; font-weight: 900; cursor: pointer; text-shadow: 0 4px 0 rgba(220, 175, 100, .4);
+  }
+  .cw-right { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
+  .cw-right .crafted-top { justify-content: flex-start; }
+  .cw-right .crafted-who { font-size: 17px; }
+  .cw-right .grade-pill, .cw-right .new-badge { font-size: 14px; padding: 3px 11px; }
+  .cw-right .crafted-points { font-size: clamp(36px, 6vh, 54px); line-height: 1.05; margin: 0; }
+  .cw-right .bonus-tags { justify-content: flex-start; gap: 7px; margin: 0; }
+  .cw-right .btag { font-size: 14.5px; padding: 3px 11px; }
+  .cw-reads { display: flex; flex-direction: column; gap: 6px; }
+  .cw-read { display: flex; align-items: baseline; gap: 10px; font-size: 21px; font-weight: 800; color: #3d2810; }
+  .cw-read span { background: #efe2c8; color: #6e4b1f; border-radius: 999px; padding: 1px 11px; font-size: 14px; font-weight: 800; }
+  .cw-right .crafted-chant { font-size: 19px; padding: 7px 18px; margin: 0; border-radius: 18px; line-height: 1.45; }
+  @media (max-width: 720px) {
+    .crafted-wrap { grid-template-columns: 1fr; text-align: center; gap: 10px; }
+    .cw-right { align-items: center; }
+    .cw-right .crafted-top, .cw-right .bonus-tags { justify-content: center; }
+    .cw-read { justify-content: center; }
+    .crafted-kanji-tile { font-size: clamp(90px, 20vh, 150px); }
+  }
+  /* タブレットなど高さが 860px 以下の画面：できあがり表示を コンパクトにして、上下が切れないようにする */
+  @media (max-height: 860px) {
+    .crafted-kanji-tile { font-size: clamp(90px, 20vh, 150px); padding: 4px clamp(16px, 2vw, 28px) 8px; }
+    .cw-right .crafted-points { font-size: clamp(30px, 5vh, 40px); }
+    .cw-right .crafted-chant { font-size: 17px; padding: 5px 14px; }
+    .cw-recipe { font-size: 16px; }
+    .rp-chip { font-size: 20px; }
+    .cw-read { font-size: 18px; }
+    .crafted-wrap { gap: clamp(12px, 2vw, 24px); }
+    .crafted-navi img { width: 44px; height: 44px; }
+    .crafted-navi span { font-size: 14.5px; }
+  }
+  /* ひくい画面（スマホよこむき など）：まんなかが つぶれないよう、全体を スクロールできるようにする */
+  @media (max-height: 560px) {
+    #game { overflow-y: auto; }
+    #field { flex: 0 0 auto; min-height: 270px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+
+<div id="app">
+  <!-- ===== トップ画面 ===== -->
+  <section id="home">
+    <div class="title-badge">小学校1〜6年生 全1,026字収録！</div>
+    <h1>🧩 かんじカードクラフト DX</h1>
+    <div class="lead">パーツカードを くみあわせて ほんものの かんじを れんせいしよう！</div>
+
+    <div class="card-panel home-panel">
+      <h2>① がくねんを えらぼう（えらんだ がくねんまでの かんじが でるよ）</h2>
+      <div class="chip-row" id="gradeRow"></div>
+    </div>
+
+    <div class="mode-row">
+      <button class="mode-card main sel" id="modeTurn">
+        <div class="mt">🎯 ターンアタック <span class="main-badge">メイン</span></div>
+        <div class="md">きめられた ターンすうの なかで、どれだけ ハイスコアを とれるか！ 1ターン＝クラフト1かい、または すてて ひく1かい。ねらいを きめて いい手を えらぼう！</div>
+      </button>
+      <button class="mode-card" id="modeScore">
+        <div class="mt">♾ むげんクラフト</div>
+        <div class="md">やまふだが なくなるまで ずっと クラフト！ じっくり たくさん つくりたい人に！</div>
+      </button>
+      <button class="mode-card" id="modeCpu">
+        <div class="mt">🤖 CPUたいせん</div>
+        <div class="md">コンピュータと こうごに クラフトして しょうぶ！ 3段階のつよさ！</div>
+      </button>
+      <button class="mode-card" id="modeTime">
+        <div class="mt">⏱ 60びょうアタック</div>
+        <div class="md">せいげんじかん 60びょう！ ひらめきと スピードで なん字 つくれるかな？</div>
+      </button>
+    </div>
+
+    <div class="card-panel home-panel" id="turnPanel">
+      <h2>② ターンすうを えらぼう（ながいほど たくさん つくれるよ）</h2>
+      <div class="chip-row" id="turnRow">
+        <button class="chip" data-turns="10">10ターン（さくっと）</button>
+        <button class="chip sel" data-turns="15">15ターン（ふつう）</button>
+        <button class="chip" data-turns="20">20ターン（じっくり）</button>
+        <button class="chip" data-turns="30">30ターン（たっぷり）</button>
+      </div>
+    </div>
+
+    <div class="card-panel home-panel hidden" id="cpuPanel">
+      <h2>② CPUの つよさを えらぼう</h2>
+      <div class="chip-row" id="cpuRow">
+        <button class="chip sel" data-cpu="weak">🌱 よわい（すぐ だす）</button>
+        <button class="chip" data-cpu="normal">🔥 ふつう（バランスよく ねらう）</button>
+        <button class="chip" data-cpu="strong">👑 つよい（おおきな字を ためてねらう）</button>
+      </div>
+    </div>
+
+    <div class="card-panel home-panel">
+      <h2>🎚 あそびかた：ヒントを つかう？（ヒントなしは とくてん 1.5ばい！）</h2>
+      <div class="chip-row" id="hintRow">
+        <button class="chip sel" data-hint="on">💡 ヒントあり（まずは ここから）</button>
+        <button class="chip" data-hint="off">🧠 ヒントなし（しっている かんじで チャレンジ！）</button>
+      </div>
+    </div>
+
+    <div class="home-foot">
+      <button class="big-btn" id="startBtn">▶ クラフト スタート！</button>
+      <button class="sub-btn" id="topBtn">🏠 漢字クラフト トップへ</button>
+      <button class="sub-btn" id="zukanBtn">📚 漢字ずかん</button>
+      <button class="sub-btn" id="howtoBtn">❓ あそびかた</button>
+      <button class="sub-btn" id="soundBtn">🔊 こうかおん ON</button>
+      <button class="sub-btn" id="voiceBtn">🗣️ よみあげ ON</button>
+      <button class="sub-btn" id="bgmBtn">🎵 BGM OFF</button>
+    </div>
+
+    <div class="stats-bar" id="homeInfo"></div>
+  </section>
+
+  <!-- ===== ゲーム画面 ===== -->
+  <section id="game">
+    <div class="card-panel topbar">
+      <div class="scorebox" id="scoreBox"></div>
+      <div class="pill-tag" id="deckBox"></div>
+      <div class="turn-tag" id="turnTag"></div>
+      <div class="spacer"></div>
+      <button class="sub-btn" id="inGameVoiceBtn">🗣️ こえ</button>
+      <button class="sub-btn" id="listBtn">📖 おたすけ一覧</button>
+      <button class="sub-btn" id="quitBtn">おわる</button>
+    </div>
+    <div class="timebar hidden" id="timeBar"><i></i></div>
+
+    <div class="sub-strip">
+      <div class="mission-bar" id="missionBar">
+        <span class="mission-tag">🎯 ボーナスお題</span>
+        <span class="mission-text" id="missionText">―</span>
+        <span class="mission-reward">クリアで ＋3点！</span>
+      </div>
+      <div id="cpuArea" class="hidden">
+        <span class="cpu-avatar">🤖</span>
+        <div class="cpu-cards" id="cpuCards"></div>
+        <div class="cpu-say" id="cpuSay">よろしくね！</div>
+      </div>
+    </div>
+
+    <div class="card-panel" id="field">
+      <div id="workbench" class="hidden"></div>
+      <div id="fieldInner">
+        <div class="wait-msg">したの パーツカードを タップして かんじを つくろう！</div>
+      </div>
+    </div>
+
+    <div id="hintBar"></div>
+    <div id="craftRow"></div>
+
+    <div class="card-panel" id="handArea">
+      <div id="handRow"></div>
+      <div id="actionRow">
+        <button class="act-btn craft" id="craftBtn" disabled>🧩 クラフト！</button>
+        <button class="act-btn" id="discardBtn" disabled>🗑 すてて ひく</button>
+        <button class="sub-btn" id="sortBtn">🔃 せいり</button>
+        <button class="sub-btn" id="mulliganBtn">🔄 てふだ全交換(1回)</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== おたすけ漢字一覧モーダル ===== -->
+<div class="modal-bg" id="listModal">
+  <div class="modal">
+    <h2>📖 かんじ いちらん（タップすると 手札が じどうセットされるよ！）</h2>
+    <div id="listNote" style="font-size:14px;font-weight:800;color:#8c5a14;margin-bottom:6px;"></div>
+    <div class="list-filters" id="listFilters">
+      <button class="chip sel" data-f="can">いま つくれる</button>
+      <button class="chip" data-f="one">あと 1まい</button>
+      <button class="chip" data-f="mission">お題クリア</button>
+      <button class="chip" data-f="todo">まだ つくってない</button>
+      <button class="chip" data-f="all">ぜんぶ</button>
+    </div>
+    <div class="scroll" id="listScroll"></div>
+    <div class="foot"><button class="big-btn" id="listClose">とじる</button></div>
+  </div>
+</div>
+
+<!-- ===== 漢字ずかんモーダル ===== -->
+<div class="modal-bg" id="zukanModal">
+  <div class="modal">
+    <h2>📚 漢字ずかん コレクション</h2>
+    <div class="zukan-progress">
+      <div class="zukan-bar" id="zukanBar" style="width:0%"></div>
+      <div class="zukan-pct" id="zukanPct">0 / 1026字 (0%)</div>
+    </div>
+    <div class="list-filters" id="zukanFilters">
+      <button class="chip sel" data-zg="0">ぜんぶ</button>
+      <button class="chip" data-zg="1">1年</button>
+      <button class="chip" data-zg="2">2年</button>
+      <button class="chip" data-zg="3">3年</button>
+      <button class="chip" data-zg="4">4年</button>
+      <button class="chip" data-zg="5">5年</button>
+      <button class="chip" data-zg="6">6年</button>
+      <input type="text" class="search-input" id="zukanSearch" placeholder="かんじ・よみで けんさく">
+    </div>
+    <div id="zukanDetail" class="zdetail hidden"></div>
+    <div class="scroll">
+      <div class="zukan-grid" id="zukanGrid"></div>
+    </div>
+    <div class="foot"><button class="big-btn" id="zukanClose">とじる</button></div>
+  </div>
+</div>
+
+<!-- ===== 結果モーダル ===== -->
+<div class="modal-bg" id="resultModal">
+  <div class="modal">
+    <h2 id="resultTitle">けっか</h2>
+    <div id="resultNavi" class="result-navi"></div>
+    <div class="scroll">
+      <div class="result-big" id="resultBig"></div>
+      <div class="result-line" id="resultLine1"></div>
+      <div class="result-line" id="resultLine2"></div>
+      <div class="result-line" id="resultLine3" style="font-size:15px;color:#8a5d22;margin-top:10px;"></div>
+      <div id="resultKanji" class="hidden"></div>
+    </div>
+    <div class="foot">
+      <button class="big-btn" id="againBtn">もういちど あそぶ</button>
+      <button class="sub-btn" id="backBtn">トップへ もどる</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== あそびかたモーダル ===== -->
+<div class="modal-bg" id="howtoModal">
+  <div class="modal">
+    <h2>❓ あそびかた</h2>
+    <div class="scroll howto">
+      <p>🎯 <b>ターンアタック</b>：きめられた ターンすうで ハイスコアを めざそう！ <b>クラフト1かい ＝ 1ターン</b>、<b>「すてて ひく」も 1ターン</b>（いらない カードを <b>3まいまで</b> いっぺんに すてられるよ）。「てふだ全交換」は ターンを つかわないよ。だから ムダな ターンを つくらず、点の たかい字を ねらうのが コツ！　<b>♾ むげんクラフト</b>は やまふだが なくなるまで ずっと あそべるよ。</p>
+      <p>🧩 <b>パーツカード</b>を くみあわせて、ほんものの <b>かんじ</b>を クラフトしよう！</p>
+      <p>🏆 <b>とくてんの ルール</b>：つかった カードの まいすうが 基本点！ さらに <b>おなじパーツかさね（＋1点）</b>、<b>ゴールドの レアパーツ ★★★（＋1点）</b>、<b>れんぞくコンボ（最大＋3点）</b>、<b>🎯ボーナスお題クリア（＋3点）</b>で 一気に 大逆転できるよ！</p>
+      <p>🧠 <b>ヒントなしチャレンジ</b>：「つくれる字」や 💡、おたすけ一覧が ぜんぶ きえるよ。しっている かんじを おもいうかべて パーツを えらび、<b>クラフト！</b>を おそう。あっていれば せいこう！ とくてんは <b>1.5ばい</b>！ まちがえると コンボが きれちゃうから ちゅうい！</p>
+      <p>⭐ カードの <b>★</b>は めずらしさ。★が おおいほど その学年では めったに でない パーツだよ！</p>
+      <p>✨ <b>万能カード『？』</b>：どんな パーツの かわりにも なる 魔法のカード！（1回のクラフトで1まいまで使えるよ）</p>
+      <p>👆 カードを えらぶと 中央の <b>クラフト台</b>に ならぶよ。「いま つくれる字」の 緑のチップを 押しても 一発で 作れるよ！</p>
+      <p>📖 <b>おたすけ一覧</b>は いつでも 見てOK（ペナルティなし）。タップすると 手札が 自動で えらばれるよ！</p>
+    </div>
+    <div class="foot"><button class="big-btn" id="howtoClose">わかった！</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const KANJI = [{"k":"一","g":1,"on":"イチ・イツ","kun":"ひと(つ)","chant":"よこに すーっと ひとつ いち","r":["一"]},{"k":"右","g":1,"on":"ウ・ユウ","kun":"みぎ","chant":"ナと くちで ごはんを たべる みぎのて","r":["ナ","口"]},{"k":"雨","g":1,"on":"ウ","kun":"あめ","chant":"やねから ぽたぽた あめ","r":["雨"]},{"k":"円","g":1,"on":"エン","kun":"まる(い)","chant":"どうがまえに いちと いちで えん","r":["冂","一","一"]},{"k":"王","g":1,"on":"オウ","kun":"","chant":"さんに たてで おうさま","r":["三","丨"]},{"k":"音","g":1,"on":"オン・イン","kun":"おと","chant":"たちあがって ひを あびて おと","r":["立","日"]},{"k":"下","g":1,"on":"カ・ゲ","kun":"した","chant":"いちの したに ト で した","r":["一","ト"]},{"k":"火","g":1,"on":"カ","kun":"ひ","chant":"ひとの りょうがわで ぱちぱち ひ","r":["丶","丶","人"]},{"k":"花","g":1,"on":"カ","kun":"はな","chant":"くさの かんむり ばけて はな","r":["艹","化"]},{"k":"貝","g":1,"on":"","kun":"かい","chant":"めに ハで かい","r":["目","ハ"]},{"k":"学","g":1,"on":"ガク","kun":"まな(ぶ)","chant":"ツ ぼうしの したに こ で まなぶ","r":["ツ","冖","子"]},{"k":"気","g":1,"on":"キ・ケ","kun":"","chant":"いきを ふっと メで き","r":["气","メ"]},{"k":"九","g":1,"on":"キュウ・ク","kun":"ここの(つ)","chant":"ノに ぐいっと まげて ここのつ","r":["九"]},{"k":"休","g":1,"on":"キュウ","kun":"やす(む)","chant":"ひとが きに もたれて ひとやすみ","r":["イ","木"]},{"k":"玉","g":1,"on":"ギョク","kun":"たま","chant":"おうさまの たからに てん たま","r":["王","丶"]},{"k":"金","g":1,"on":"キン・コン","kun":"かね","chant":"ひとが つちを ほって きんを みつけた","r":["人","一","土","丷"]},{"k":"空","g":1,"on":"クウ","kun":"そら","chant":"あなの したに こうさく そら","r":["穴","工"]},{"k":"月","g":1,"on":"ゲツ・ガツ","kun":"つき","chant":"かけた つきの かたち つき","r":["月"]},{"k":"犬","g":1,"on":"ケン","kun":"いぬ","chant":"おおきな いぬの みみに てん","r":["大","丶"]},{"k":"見","g":1,"on":"ケン","kun":"み(る)","chant":"めに あしが はえて みにいく","r":["目","ル"]},{"k":"五","g":1,"on":"ゴ","kun":"いつ(つ)","chant":"よこ たて おれて よこ いつつ ご","r":["五"]},{"k":"口","g":1,"on":"コウ・ク","kun":"くち","chant":"ぽっかり あいた くち","r":["口"]},{"k":"校","g":1,"on":"コウ","kun":"","chant":"きに まじわる がっこう","r":["木","交"]},{"k":"左","g":1,"on":"サ","kun":"ひだり","chant":"ナと こうさくで ものを つくる ひだりのて","r":["ナ","工"]},{"k":"三","g":1,"on":"サン","kun":"み(っつ)","chant":"よこぼう みっつ さん","r":["一","一","一"]},{"k":"山","g":1,"on":"サン","kun":"やま","chant":"でこぼこ みっつ やま","r":["山"]},{"k":"子","g":1,"on":"シ・ス","kun":"こ","chant":"りょうてを ひろげる こ","r":["子"]},{"k":"四","g":1,"on":"シ","kun":"よ(っつ)","chant":"かこみの なかに ルが いて よん","r":["囗","ル"]},{"k":"糸","g":1,"on":"シ","kun":"いと","chant":"ねじって ちょんちょん いと","r":["糸"]},{"k":"字","g":1,"on":"ジ","kun":"あざ","chant":"うかんむりの したに こ で じ","r":["宀","子"]},{"k":"耳","g":1,"on":"ジ","kun":"みみ","chant":"みみの かたち みみ","r":["耳"]},{"k":"七","g":1,"on":"シチ","kun":"なな","chant":"よこに ぐいっと まげて なな","r":["七"]},{"k":"車","g":1,"on":"シャ","kun":"くるま","chant":"ひに じゅう つらぬく くるま","r":["日","十"]},{"k":"手","g":1,"on":"シュ","kun":"て","chant":"ゆびが ひらいた て","r":["手"]},{"k":"十","g":1,"on":"ジュウ・ジッ","kun":"とお","chant":"よこと たてで とお じゅう","r":["一","丨"]},{"k":"出","g":1,"on":"シュツ・スイ","kun":"で(る)","chant":"やまの したに うけばこ でる","r":["山","凵"]},{"k":"女","g":1,"on":"ジョ・ニョ","kun":"おんな","chant":"くねっと すわる おんな","r":["女"]},{"k":"小","g":1,"on":"ショウ","kun":"ちい(さい)","chant":"たてに ちょん ひだり みぎ ちょん ちいさい","r":["小"]},{"k":"上","g":1,"on":"ジョウ","kun":"うえ","chant":"トと いちで うえに のぼる","r":["ト","一"]},{"k":"森","g":1,"on":"シン","kun":"もり","chant":"きが みっつ あつまり もり","r":["木","木","木"]},{"k":"人","g":1,"on":"ジン・ニン","kun":"ひと","chant":"ささえあって ひと","r":["人"]},{"k":"水","g":1,"on":"スイ","kun":"みず","chant":"まんなか たてに ながれる みず","r":["水"]},{"k":"正","g":1,"on":"セイ・ショウ","kun":"ただ(しい)","chant":"いちに とまるで ただしい","r":["一","止"]},{"k":"生","g":1,"on":"セイ・ショウ","kun":"い(きる)","chant":"ノの したの つちから めが でて せい","r":["ノ","土"]},{"k":"青","g":1,"on":"セイ","kun":"あお","chant":"つちの したに いち つきで あお","r":["土","一","月"]},{"k":"夕","g":1,"on":"セキ","kun":"ゆう","chant":"ゆうがたの つき ゆう","r":["夕"]},{"k":"石","g":1,"on":"セキ・シャク・コク","kun":"いし","chant":"がんだれに くちで いし","r":["厂","口"]},{"k":"赤","g":1,"on":"セキ・シャク","kun":"あか","chant":"つちの したに ちいさい ひ で あか","r":["土","灬"]},{"k":"千","g":1,"on":"セン","kun":"ち","chant":"ノに じゅうで せん","r":["ノ","十"]},{"k":"川","g":1,"on":"セン","kun":"かわ","chant":"ながれる さんぼん かわ","r":["川"]},{"k":"先","g":1,"on":"セン","kun":"さき","chant":"ノと つちと ルで さきに いく","r":["ノ","土","ル"]},{"k":"早","g":1,"on":"ソウ・サッ","kun":"はや(い)","chant":"おひさま じゅうで はやおき","r":["日","十"]},{"k":"草","g":1,"on":"ソウ","kun":"くさ","chant":"くさかんむりに はやで くさ","r":["艹","早"]},{"k":"足","g":1,"on":"ソク","kun":"あし","chant":"くちと とまるで あし","r":["口","止"]},{"k":"村","g":1,"on":"ソン","kun":"むら","chant":"きの よこに すんで むら","r":["木","寸"]},{"k":"大","g":1,"on":"ダイ・タイ","kun":"おお","chant":"いちに ひとで おおきい","r":["一","人"]},{"k":"男","g":1,"on":"ダン・ナン","kun":"おとこ","chant":"たんぼで ちからもち おとこ","r":["田","力"]},{"k":"竹","g":1,"on":"チク","kun":"たけ","chant":"ケと ケで たけ","r":["ケ","ケ"]},{"k":"中","g":1,"on":"チュウ","kun":"なか","chant":"くちを つらぬく たて なか","r":["口","丨"]},{"k":"虫","g":1,"on":"チュウ","kun":"むし","chant":"にょろにょろ むし","r":["虫"]},{"k":"町","g":1,"on":"チョウ","kun":"まち","chant":"たんぼに ちょうで まち","r":["田","丁"]},{"k":"天","g":1,"on":"テン","kun":"あま","chant":"いちの したに おおきな 大で てん","r":["一","大"]},{"k":"田","g":1,"on":"デン","kun":"た","chant":"しかくに じゅうで たんぼ","r":["囗","十"]},{"k":"土","g":1,"on":"ド・ト","kun":"つち","chant":"じゅうの したに いち つち","r":["十","一"]},{"k":"二","g":1,"on":"ニ","kun":"ふた(つ)","chant":"よこぼう ふたつ に","r":["一","一"]},{"k":"日","g":1,"on":"ニチ・ジツ","kun":"ひ","chant":"しかくに いち おひさま ひ","r":["囗","一"]},{"k":"入","g":1,"on":"ニュウ","kun":"はい(る)","chant":"ひだり みじかく みぎ ながく はいる","r":["入"]},{"k":"年","g":1,"on":"ネン","kun":"とし","chant":"ノから かきはじめる ねん","r":["年"]},{"k":"白","g":1,"on":"ハク・ビャク","kun":"しろ","chant":"ノに ひで しろ","r":["ノ","日"]},{"k":"八","g":1,"on":"ハチ","kun":"や(っつ)","chant":"ハの じに ひらいて はち","r":["八"]},{"k":"百","g":1,"on":"ヒャク","kun":"","chant":"いちに しろで ひゃく","r":["一","白"]},{"k":"文","g":1,"on":"ブン・モン","kun":"ふみ","chant":"なべぶたに メで ぶん","r":["亠","メ"]},{"k":"木","g":1,"on":"モク・ボク","kun":"き","chant":"じゅうの したに ハで き","r":["十","ハ"]},{"k":"本","g":1,"on":"ホン","kun":"もと","chant":"きの ねもとに いち ほん","r":["木","一"]},{"k":"名","g":1,"on":"メイ・ミョウ","kun":"な","chant":"ゆうがた くちで なまえを よぶ","r":["夕","口"]},{"k":"目","g":1,"on":"モク","kun":"め","chant":"しかくの なかに に で め","r":["囗","二"]},{"k":"立","g":1,"on":"リツ","kun":"た(つ)","chant":"てんに いち ハに いちで たつ","r":["丶","一","ハ","一"]},{"k":"力","g":1,"on":"リョク・リキ","kun":"ちから","chant":"ちからこぶ ぐっと ちから","r":["力"]},{"k":"林","g":1,"on":"リン","kun":"はやし","chant":"きが ふたつ ならんで はやし","r":["木","木"]},{"k":"六","g":1,"on":"ロク","kun":"む(っつ)","chant":"なべぶた ハで ろく","r":["亠","ハ"]},{"k":"引","g":2,"on":"イン","kun":"ひ(く)","chant":"ゆみに ぼうで ひく","r":["弓","丨"]},{"k":"羽","g":2,"on":"ウ","kun":"はね","chant":"ふたつの はねが ならんで は","r":["羽"]},{"k":"雲","g":2,"on":"ウン","kun":"くも","chant":"あめの したに うんで くも","r":["雨","云"]},{"k":"園","g":2,"on":"エン","kun":"","chant":"かこみの なかに つち くち ころもで その","r":["囗","土","口","衣"]},{"k":"遠","g":2,"on":"エン","kun":"とお(く)","chant":"しんにょうに つち くち ころもで とおい","r":["辶","土","口","衣"]},{"k":"何","g":2,"on":"","kun":"なに","chant":"ひとに かで なに","r":["イ","可"]},{"k":"科","g":2,"on":"カ","kun":"","chant":"のぎへんに とで か","r":["禾","斗"]},{"k":"夏","g":2,"on":"カ","kun":"なつ","chant":"いちに じに ふゆがしらで なつ","r":["一","自","夂"]},{"k":"家","g":2,"on":"カ・ケ","kun":"いえ","chant":"うかんむりの したに ぶたで いえ","r":["宀","豕"]},{"k":"歌","g":2,"on":"カ","kun":"うた","chant":"かが ふたつ あくびで うた","r":["可","可","欠"]},{"k":"画","g":2,"on":"ガ・カク","kun":"","chant":"いちに たんぼ うつわで が","r":["一","田","凵"]},{"k":"回","g":2,"on":"カイ","kun":"まわ(す)","chant":"かこみに くちで まわる","r":["囗","口"]},{"k":"会","g":2,"on":"カイ","kun":"あ(う)","chant":"ひとが にに ムで あう","r":["人","二","ム"]},{"k":"海","g":2,"on":"カイ","kun":"うみ","chant":"さんずいに まいで うみ","r":["氵","毎"]},{"k":"絵","g":2,"on":"カイ・エ","kun":"","chant":"いとに あうで え","r":["糸","会"]},{"k":"外","g":2,"on":"ガイ","kun":"そと","chant":"ゆうがた トで そと","r":["夕","ト"]},{"k":"角","g":2,"on":"カク","kun":"かど","chant":"つのの かたち かく","r":["角"]},{"k":"楽","g":2,"on":"ガク・ラク","kun":"たの(しい)","chant":"しろと いとを きに かけて たのしい","r":["白","幺","木"]},{"k":"活","g":2,"on":"カツ","kun":"","chant":"さんずいに したで かつ","r":["氵","舌"]},{"k":"間","g":2,"on":"カン・ケン","kun":"あいだ","chant":"もんの なかに ひで あいだ","r":["門","日"]},{"k":"丸","g":2,"on":"ガン","kun":"まる","chant":"きゅうに てんで まる","r":["九","丶"]},{"k":"岩","g":2,"on":"ガン","kun":"いわ","chant":"やまの したに いしで いわ","r":["山","石"]},{"k":"顔","g":2,"on":"ガン","kun":"かお","chant":"ひこが ページから かお","r":["彦","頁"]},{"k":"汽","g":2,"on":"キ","kun":"","chant":"さんずいに きで き","r":["氵","气"]},{"k":"記","g":2,"on":"キ","kun":"しる(す)","chant":"ごんべんに じぶんで しるす","r":["言","己"]},{"k":"帰","g":2,"on":"キ","kun":"かえ(る)","chant":"リ ヨに はばで かえる","r":["リ","ヨ","巾"]},{"k":"弓","g":2,"on":"キュウ","kun":"ゆみ","chant":"ゆみの かたち ゆみ","r":["弓"]},{"k":"牛","g":2,"on":"ギュウ","kun":"うし","chant":"つのが はえた うし","r":["牛"]},{"k":"魚","g":2,"on":"ギョ","kun":"さかな","chant":"クと たんぼと よつてんで さかな","r":["ク","田","灬"]},{"k":"京","g":2,"on":"キョウ・ケイ","kun":"","chant":"なべぶた くち ちいさいで きょう","r":["亠","口","小"]},{"k":"強","g":2,"on":"キョウ・ゴウ","kun":"つよ(い)","chant":"ゆみと ムと むしで つよい","r":["弓","ム","虫"]},{"k":"教","g":2,"on":"キョウ","kun":"おし(える)","chant":"こうに ぼくにょうで おしえる","r":["孝","攵"]},{"k":"近","g":2,"on":"キン","kun":"ちか(く)","chant":"おのに しんにょうで ちかい","r":["斤","辶"]},{"k":"兄","g":2,"on":"キョウ・ケイ","kun":"あに","chant":"くちに ルで あに","r":["口","ル"]},{"k":"形","g":2,"on":"ケイ・ギョウ","kun":"かたち","chant":"ひらくに ミで かたち","r":["开","ミ"]},{"k":"計","g":2,"on":"ケイ","kun":"はか(る)","chant":"ごんべんに じゅうで はかる","r":["言","十"]},{"k":"元","g":2,"on":"ゲン・ガン","kun":"もと","chant":"にに ルで もと","r":["二","ル"]},{"k":"言","g":2,"on":"ゲン・ゴン","kun":"い(う)","chant":"なべぶた に くちで いう","r":["亠","二","口"]},{"k":"原","g":2,"on":"ゲン","kun":"はら","chant":"がんだれ しろ ちいさいで はら","r":["厂","白","小"]},{"k":"戸","g":2,"on":"コ","kun":"と","chant":"とびらの かたち と","r":["戸"]},{"k":"古","g":2,"on":"コ","kun":"ふる(い)","chant":"じゅうに くちで ふるい","r":["十","口"]},{"k":"午","g":2,"on":"ゴ","kun":"","chant":"ノに じゅうで ご","r":["ノ","十"]},{"k":"後","g":2,"on":"ゴ・コウ","kun":"のち","chant":"ぎょうにんべん いと ふゆがしらで あと","r":["彳","幺","夂"]},{"k":"語","g":2,"on":"ゴ","kun":"かた(る)","chant":"ごんべんに ご くちで かたる","r":["言","五","口"]},{"k":"工","g":2,"on":"コウ・ク","kun":"","chant":"うえと したを つなぐ こう","r":["工"]},{"k":"公","g":2,"on":"コウ","kun":"","chant":"ハと ムで おおやけ","r":["ハ","ム"]},{"k":"広","g":2,"on":"コウ","kun":"ひろ(い)","chant":"まだれに ムで ひろい","r":["广","ム"]},{"k":"交","g":2,"on":"コウ","kun":"まじ(わる)","chant":"ろくに メで まじわる","r":["六","メ"]},{"k":"光","g":2,"on":"コウ","kun":"ひかり","chant":"ツに いちに ルで ひかり","r":["ツ","一","ル"]},{"k":"考","g":2,"on":"コウ","kun":"かんが(える)","chant":"おいかんむりに まげて かんがえる","r":["耂","丂"]},{"k":"行","g":2,"on":"コウ・ギョウ・アン","kun":"い(く)","chant":"ぎょうにんべんと ちょくちょくで いく","r":["彳","亍"]},{"k":"高","g":2,"on":"コウ","kun":"たか(い)","chant":"なべぶた くち まきがまえ くちで たかい","r":["亠","口","冂","口"]},{"k":"黄","g":2,"on":"オウ・コウ","kun":"き","chant":"にじゅうに ゆに ハで き","r":["廿","由","ハ"]},{"k":"合","g":2,"on":"ゴウ・ガッ・カッ","kun":"あ(う)","chant":"ひとが いちに くちで あう","r":["人","一","口"]},{"k":"谷","g":2,"on":"コク","kun":"たに","chant":"ハと ひとと くちで たに","r":["ハ","人","口"]},{"k":"国","g":2,"on":"コク","kun":"くに","chant":"かこみの なかに たまで くに","r":["囗","玉"]},{"k":"黒","g":2,"on":"コク","kun":"くろ","chant":"さとに よつてんで くろ","r":["里","灬"]},{"k":"今","g":2,"on":"コン・キン","kun":"いま","chant":"ひとに ラで いま","r":["人","ラ"]},{"k":"才","g":2,"on":"サイ","kun":"","chant":"よこぼう ぼう はねて さい","r":["才"]},{"k":"細","g":2,"on":"サイ","kun":"ほそ(い)","chant":"いとに たんぼで ほそい","r":["糸","田"]},{"k":"作","g":2,"on":"サク・サ","kun":"つく(る)","chant":"にんべんに さで つくる","r":["イ","乍"]},{"k":"算","g":2,"on":"サン","kun":"","chant":"たけと めと ふたつの てで さん","r":["竹","目","廾"]},{"k":"止","g":2,"on":"シ","kun":"と(まる)","chant":"トに いちで とまる","r":["ト","一"]},{"k":"市","g":2,"on":"シ","kun":"いち","chant":"なべぶたに はばで いち","r":["亠","巾"]},{"k":"矢","g":2,"on":"シ","kun":"や","chant":"やじりと はね や","r":["矢"]},{"k":"姉","g":2,"on":"シ","kun":"あね","chant":"おんなに いちで あね","r":["女","市"]},{"k":"思","g":2,"on":"シ","kun":"おも(う)","chant":"たんぼの したに こころで おもう","r":["田","心"]},{"k":"紙","g":2,"on":"シ","kun":"かみ","chant":"いとに うじで かみ","r":["糸","氏"]},{"k":"寺","g":2,"on":"ジ","kun":"てら","chant":"つちに すんで てら","r":["土","寸"]},{"k":"自","g":2,"on":"ジ・シ","kun":"みずか(ら)","chant":"ノと めで じぶん","r":["ノ","目"]},{"k":"時","g":2,"on":"ジ","kun":"とき","chant":"ひに てらで とき","r":["日","寺"]},{"k":"室","g":2,"on":"シツ","kun":"","chant":"うかんむりに いたるで しつ","r":["宀","至"]},{"k":"社","g":2,"on":"シャ","kun":"やしろ","chant":"ネに つちで やしろ","r":["ネ","土"]},{"k":"弱","g":2,"on":"ジャク","kun":"よわ(い)","chant":"ゆみと にすいが ふたつずつで よわい","r":["弓","冫","弓","冫"]},{"k":"首","g":2,"on":"シュ","kun":"くび","chant":"ハと いちと じで くび","r":["丷","一","自"]},{"k":"秋","g":2,"on":"シュウ","kun":"あき","chant":"のぎへんに ひで あき","r":["禾","火"]},{"k":"週","g":2,"on":"シュウ","kun":"","chant":"しんにょうに まわるで しゅう","r":["辶","周"]},{"k":"春","g":2,"on":"シュン","kun":"はる","chant":"さんに ひとに ひで はる","r":["三","人","日"]},{"k":"書","g":2,"on":"ショ","kun":"か(く)","chant":"ふでに ひで かく","r":["聿","日"]},{"k":"少","g":2,"on":"ショウ","kun":"すく(ない)","chant":"ちいさいに ノで すくない","r":["小","ノ"]},{"k":"場","g":2,"on":"ジョウ","kun":"ば","chant":"つちへんに えきで ば","r":["土","易"]},{"k":"色","g":2,"on":"ショク・シキ","kun":"いろ","chant":"クと ともえで いろ","r":["ク","巴"]},{"k":"食","g":2,"on":"ショク・ジキ","kun":"た(べる)","chant":"ひとが よいものを たべる","r":["人","良"]},{"k":"心","g":2,"on":"シン","kun":"こころ","chant":"ゆれる しんぞうの かたち こころ","r":["心"]},{"k":"新","g":2,"on":"シン","kun":"あたら(しい)","chant":"たつ きを おので きる あたらしい","r":["立","木","斤"]},{"k":"親","g":2,"on":"シン","kun":"おや","chant":"たつ きから みる おや","r":["立","木","見"]},{"k":"図","g":2,"on":"ズ・ト","kun":"はか(る)","chant":"かこみの なかに かく ず","r":["図"]},{"k":"数","g":2,"on":"スウ・ス","kun":"かず","chant":"こめと おんなと ぼくにょうで かず","r":["米","女","攵"]},{"k":"西","g":2,"on":"セイ・サイ","kun":"にし","chant":"ざるの かたち にし","r":["西"]},{"k":"声","g":2,"on":"セイ・ショウ","kun":"こえ","chant":"こえを だす ようす こえ","r":["声"]},{"k":"星","g":2,"on":"セイ・ショウ","kun":"ほし","chant":"ひに うまれるで ほし","r":["日","生"]},{"k":"晴","g":2,"on":"セイ","kun":"は(れる)","chant":"ひに あおで はれ","r":["日","青"]},{"k":"切","g":2,"on":"セツ・サイ","kun":"き(る)","chant":"ななに かたなで きる","r":["七","刀"]},{"k":"雪","g":2,"on":"セツ","kun":"ゆき","chant":"あめに ヨで ゆき","r":["雨","ヨ"]},{"k":"船","g":2,"on":"セン","kun":"ふね","chant":"ふねへんに ハと くちで ふね","r":["舟","ハ","口"]},{"k":"線","g":2,"on":"セン","kun":"","chant":"いとに しろ みずで せん","r":["糸","白","水"]},{"k":"前","g":2,"on":"ゼン","kun":"まえ","chant":"ハ いち つきに リで まえ","r":["丷","一","月","リ"]},{"k":"組","g":2,"on":"ソ","kun":"くみ","chant":"いとに かつで くみ","r":["糸","且"]},{"k":"走","g":2,"on":"ソウ","kun":"はし(る)","chant":"つちに とまるで はしる","r":["土","止"]},{"k":"多","g":2,"on":"タ","kun":"おお(い)","chant":"ゆうが ふたつで おおい","r":["夕","夕"]},{"k":"太","g":2,"on":"タイ・タ","kun":"ふと(い)","chant":"おおきい てんで ふとい","r":["大","丶"]},{"k":"体","g":2,"on":"タイ・テイ","kun":"からだ","chant":"ひとと ほんで からだ","r":["イ","本"]},{"k":"台","g":2,"on":"ダイ・タイ","kun":"","chant":"ムと くちで だい","r":["ム","口"]},{"k":"地","g":2,"on":"チ・ジ","kun":"","chant":"つちへんに なりで ち","r":["土","也"]},{"k":"池","g":2,"on":"チ","kun":"いけ","chant":"さんずいに なりで いけ","r":["氵","也"]},{"k":"知","g":2,"on":"チ","kun":"し(る)","chant":"やと くちで しる","r":["矢","口"]},{"k":"茶","g":2,"on":"チャ・サ","kun":"","chant":"くさ ひと きで ちゃ","r":["艹","人","木"]},{"k":"昼","g":2,"on":"チュウ","kun":"ひる","chant":"しゃく ひ いちで ひる","r":["尺","日","一"]},{"k":"長","g":2,"on":"チョウ","kun":"なが(い)","chant":"ながい かみの ひと ながい","r":["長"]},{"k":"鳥","g":2,"on":"チョウ","kun":"とり","chant":"くちばし めと はね とり","r":["鳥"]},{"k":"朝","g":2,"on":"チョウ","kun":"あさ","chant":"じゅう ひ じゅう つきで あさ","r":["十","日","十","月"]},{"k":"直","g":2,"on":"チョウ・ジキ","kun":"ただ(ちに)","chant":"じゅうと めと ぐいっで なおす","r":["十","目","乚"]},{"k":"通","g":2,"on":"ツウ","kun":"とお(る)","chant":"マ よう しんにょうで とおる","r":["マ","用","辶"]},{"k":"弟","g":2,"on":"ダイ・デ・テイ","kun":"おとうと","chant":"ソと ゆみと ノで おとうと","r":["ソ","弓","ノ"]},{"k":"店","g":2,"on":"テン","kun":"みせ","chant":"まだれに うらないで みせ","r":["广","占"]},{"k":"点","g":2,"on":"テン","kun":"","chant":"うらないに よつてんで てん","r":["占","灬"]},{"k":"電","g":2,"on":"デン","kun":"","chant":"あめの したに たんぼ いなずま でん","r":["雨","田"]},{"k":"刀","g":2,"on":"トウ","kun":"かたな","chant":"かたなの かたち かたな","r":["刀"]},{"k":"冬","g":2,"on":"トウ","kun":"ふゆ","chant":"ふゆがしらに にすいで ふゆ","r":["夂","冫"]},{"k":"当","g":2,"on":"トウ","kun":"あ(たる)","chant":"ツと ヨで あたる","r":["ツ","ヨ"]},{"k":"東","g":2,"on":"トウ","kun":"ひがし","chant":"きに ひが のぼる ひがし","r":["木","日"]},{"k":"答","g":2,"on":"トウ","kun":"こた(える)","chant":"たけに あうで こたえ","r":["竹","合"]},{"k":"頭","g":2,"on":"トウ・ズ・ト","kun":"あたま","chant":"まめに ページで あたま","r":["豆","頁"]},{"k":"同","g":2,"on":"ドウ","kun":"おな(じ)","chant":"どうがまえ いち くちで おなじ","r":["冂","一","口"]},{"k":"道","g":2,"on":"ドウ・トウ","kun":"みち","chant":"しんにょうに くびで みち","r":["辶","首"]},{"k":"読","g":2,"on":"ドク・トウ・トク","kun":"よ(む)","chant":"ごんべんに うるで よむ","r":["言","売"]},{"k":"内","g":2,"on":"ナイ・ダイ","kun":"うち","chant":"どうがまえに ひとで うち","r":["冂","人"]},{"k":"南","g":2,"on":"ナン・ナ","kun":"みなみ","chant":"じゅう どうがまえ ソで みなみ","r":["十","冂","ソ","十"]},{"k":"肉","g":2,"on":"ニク","kun":"","chant":"どうがまえに ひと ひとで にく","r":["冂","人","人"]},{"k":"馬","g":2,"on":"バ","kun":"うま","chant":"たてがみ しっぽ よつあし うま","r":["馬"]},{"k":"売","g":2,"on":"バイ","kun":"う(る)","chant":"さむらい ぼうし ルで うる","r":["士","冖","ル"]},{"k":"買","g":2,"on":"バイ","kun":"か(う)","chant":"あみに かいで かう","r":["罒","貝"]},{"k":"麦","g":2,"on":"バク","kun":"むぎ","chant":"ほが たれた むぎ","r":["麦"]},{"k":"半","g":2,"on":"ハン","kun":"なか(ば)","chant":"ハに に たてで はんぶん","r":["丷","二","丨"]},{"k":"番","g":2,"on":"バン","kun":"","chant":"のごめに たんぼで ばん","r":["釆","田"]},{"k":"父","g":2,"on":"フ","kun":"ちち","chant":"ハと メで ちち","r":["ハ","メ"]},{"k":"風","g":2,"on":"フウ・フ","kun":"かぜ","chant":"つくえ メ むしで かぜ","r":["几","メ","虫"]},{"k":"分","g":2,"on":"ブン・フン・ブ","kun":"わ(ける)","chant":"ハに かたなで わける","r":["ハ","刀"]},{"k":"聞","g":2,"on":"ブン・モン","kun":"き(く)","chant":"もんに みみで きく","r":["門","耳"]},{"k":"米","g":2,"on":"ベイ・マイ","kun":"こめ","chant":"こめつぶの かたち こめ","r":["米"]},{"k":"歩","g":2,"on":"ホ・ブ・フ","kun":"ある(く)","chant":"とまると すこしで あるく","r":["止","少"]},{"k":"母","g":2,"on":"ボ","kun":"はは","chant":"やさしく だっこ ははの かたち","r":["母"]},{"k":"方","g":2,"on":"ホウ","kun":"かた","chant":"なべぶたに ノで ほう","r":["亠","ノ"]},{"k":"北","g":2,"on":"ホク","kun":"きた","chant":"ひだりむきと ヒで きた","r":["丬","ヒ"]},{"k":"毎","g":2,"on":"マイ","kun":"","chant":"ノに ははで まい","r":["ノ","母"]},{"k":"妹","g":2,"on":"マイ","kun":"いもうと","chant":"おんなに みで いもうと","r":["女","未"]},{"k":"万","g":2,"on":"マン・バン","kun":"","chant":"いちに ノで まん","r":["一","ノ"]},{"k":"明","g":2,"on":"メイ・ミョウ・ミン","kun":"あ(かり)","chant":"ひと つきで あかるい","r":["日","月"]},{"k":"鳴","g":2,"on":"メイ","kun":"な(く)","chant":"くちに とりで なく","r":["口","鳥"]},{"k":"毛","g":2,"on":"モウ","kun":"け","chant":"けが のびた け","r":["毛"]},{"k":"門","g":2,"on":"モン","kun":"かど","chant":"ふたつの とびらで もん","r":["門"]},{"k":"夜","g":2,"on":"ヤ","kun":"よ","chant":"なべぶた ひと ゆうで よる","r":["亠","イ","夕"]},{"k":"野","g":2,"on":"ヤ","kun":"の","chant":"さとに よで の","r":["里","予"]},{"k":"友","g":2,"on":"ユウ","kun":"とも","chant":"ナと またで ともだち","r":["ナ","又"]},{"k":"用","g":2,"on":"ヨウ","kun":"もち(いる)","chant":"どうがまえに じゅうで つかう","r":["冂","十"]},{"k":"曜","g":2,"on":"ヨウ","kun":"","chant":"ひに はねに ふるどりで よう","r":["日","羽","隹"]},{"k":"来","g":2,"on":"ライ","kun":"く(る)","chant":"きに ソが きて くる","r":["木","ソ"]},{"k":"里","g":2,"on":"リ","kun":"さと","chant":"たんぼに つちで さと","r":["田","土"]},{"k":"理","g":2,"on":"リ","kun":"","chant":"おうに さとで り","r":["王","里"]},{"k":"話","g":2,"on":"ワ","kun":"はなし","chant":"ごんべんに したで はなす","r":["言","舌"]},{"k":"悪","g":3,"on":"アク","kun":"わる(い)","chant":"あくの したに こころで わるい","r":["亜","心"]},{"k":"安","g":3,"on":"アン","kun":"やす(い)","chant":"うかんむりに おんなで やすい","r":["宀","女"]},{"k":"暗","g":3,"on":"アン","kun":"くら(い)","chant":"ひと おとで くらい","r":["日","音"]},{"k":"医","g":3,"on":"イ","kun":"","chant":"はこがまえに やで いしゃ","r":["匚","矢"]},{"k":"委","g":3,"on":"イ","kun":"","chant":"のぎに おんなで いいん","r":["禾","女"]},{"k":"意","g":3,"on":"イ","kun":"","chant":"おとと こころで おもい","r":["音","心"]},{"k":"育","g":3,"on":"イク","kun":"そだ(てる)","chant":"なべぶた む にくづきで そだつ","r":["亠","ム","にくづき"]},{"k":"員","g":3,"on":"イン","kun":"","chant":"くちと かいで いん","r":["口","貝"]},{"k":"院","g":3,"on":"イン","kun":"","chant":"こざとに うかんむり もとで いん","r":["阝","宀","元"]},{"k":"飲","g":3,"on":"イン","kun":"の(む)","chant":"たべると あくびで のむ","r":["食","欠"]},{"k":"運","g":3,"on":"ウン","kun":"はこ(ぶ)","chant":"しんにょう わかんむり くるまで はこぶ","r":["辶","冖","車"]},{"k":"泳","g":3,"on":"エイ","kun":"およ(ぐ)","chant":"さんずい てん みずで およぐ","r":["氵","丶","水"]},{"k":"駅","g":3,"on":"エキ","kun":"","chant":"うまに しゃくで えき","r":["馬","尺"]},{"k":"央","g":3,"on":"オウ","kun":"","chant":"どうがまえに だいで まんなか","r":["冂","大"]},{"k":"横","g":3,"on":"オウ","kun":"よこ","chant":"きに きいろで よこ","r":["木","黄"]},{"k":"屋","g":3,"on":"オク","kun":"や","chant":"やねに いち む つちで や","r":["尸","一","ム","土"]},{"k":"温","g":3,"on":"オン","kun":"あたた(かい)","chant":"さんずい ひ さらで あたたかい","r":["氵","日","皿"]},{"k":"化","g":3,"on":"カ","kun":"ば(かす)","chant":"にんべんに さじで ばける","r":["イ","ヒ"]},{"k":"荷","g":3,"on":"カ","kun":"に","chant":"くさかんむり にんべん ちょう くちで に","r":["艹","イ","丁","口"]},{"k":"界","g":3,"on":"カイ","kun":"","chant":"たに ひと の ぼうで さかい","r":["田","人","ノ","丨"]},{"k":"開","g":3,"on":"カイ","kun":"あ(ける)","chant":"もんに に の ぼうで ひらく","r":["門","二","ノ","丨"]},{"k":"階","g":3,"on":"カイ","kun":"","chant":"こざとに ならぶ しろで かいだん","r":["阝","比","白"]},{"k":"寒","g":3,"on":"カン","kun":"さむ(い)","chant":"うかんむり くさ に はち にすいで さむい","r":["宀","艹","二","ハ","冫"]},{"k":"感","g":3,"on":"カン","kun":"","chant":"ぼ いち くち こころで かんじる","r":["戊","一","口","心"]},{"k":"漢","g":3,"on":"カン","kun":"","chant":"さんずい くさ くち おっとで かん","r":["氵","艹","口","夫"]},{"k":"館","g":3,"on":"カン","kun":"","chant":"たべるに かんで やかた","r":["食","官"]},{"k":"岸","g":3,"on":"ガン","kun":"きし","chant":"やまに がんだれ ほすで きし","r":["山","厂","干"]},{"k":"起","g":3,"on":"キ","kun":"お(きる)","chant":"はしるに おのれで おきる","r":["走","己"]},{"k":"期","g":3,"on":"キ","kun":"","chant":"その つきで き","r":["其","月"]},{"k":"客","g":3,"on":"キャク","kun":"","chant":"うかんむり ふゆがしら くちで きゃく","r":["宀","夂","口"]},{"k":"究","g":3,"on":"キュウ","kun":"きわ(める)","chant":"うかんむり はち きゅうで きわめる","r":["宀","ハ","九"]},{"k":"急","g":3,"on":"キュウ","kun":"いそ(ぐ)","chant":"く よ こころで いそぐ","r":["ク","ヨ","心"]},{"k":"級","g":3,"on":"キュウ","kun":"","chant":"いとに およぶで きゅう","r":["糸","及"]},{"k":"宮","g":3,"on":"キュウ","kun":"みや","chant":"うかんむり くち ぼう くちで みや","r":["宀","口","丨","口"]},{"k":"球","g":3,"on":"キュウ","kun":"たま","chant":"おうに もとめで たま","r":["王","求"]},{"k":"去","g":3,"on":"キョ・コ","kun":"さ(る)","chant":"つちに むで さる","r":["土","ム"]},{"k":"橋","g":3,"on":"キョウ","kun":"はし","chant":"きに よう どうがまえ くち くちで はし","r":["木","夭","冂","口","口"]},{"k":"業","g":3,"on":"ギョウ","kun":"","chant":"うえに ちょんちょん したに きで わざ","r":["業"]},{"k":"曲","g":3,"on":"キョク","kun":"ま(がる)","chant":"くねっと まがった かたち まがる","r":["曲"]},{"k":"局","g":3,"on":"キョク","kun":"","chant":"やねの したに いち くちで きょく","r":["尸","一","口"]},{"k":"銀","g":3,"on":"ギン","kun":"","chant":"かねに こんで ぎん","r":["金","艮"]},{"k":"区","g":3,"on":"ク","kun":"","chant":"はこがまえに ばつで く","r":["匚","メ"]},{"k":"苦","g":3,"on":"ク","kun":"くる(しい)","chant":"くさかんむりに ふるいで くるしい","r":["艹","古"]},{"k":"具","g":3,"on":"グ","kun":"","chant":"めに いち はちで ぐ","r":["目","一","ハ"]},{"k":"君","g":3,"on":"クン","kun":"きみ","chant":"いんに くちで きみ","r":["尹","口"]},{"k":"係","g":3,"on":"ケイ","kun":"かかり","chant":"にんべんに の いとで かかり","r":["イ","ノ","糸"]},{"k":"軽","g":3,"on":"ケイ","kun":"かる(い)","chant":"くるまに また つちで かるい","r":["車","又","土"]},{"k":"血","g":3,"on":"ケツ","kun":"ち","chant":"ひとしずく さらで ち","r":["ノ","皿"]},{"k":"決","g":3,"on":"ケツ","kun":"き(める)","chant":"さんずい こ ひとで きめる","r":["氵","コ","人"]},{"k":"研","g":3,"on":"ケン","kun":"","chant":"いしに に の ぼうで みがく","r":["石","二","ノ","丨"]},{"k":"県","g":3,"on":"ケン","kun":"","chant":"めに おつ しょうで けん","r":["目","乚","小"]},{"k":"庫","g":3,"on":"コ","kun":"","chant":"まだれに くるまで くら","r":["广","車"]},{"k":"湖","g":3,"on":"コ","kun":"みずうみ","chant":"さんずいに ふるい つきで みずうみ","r":["氵","古","月"]},{"k":"向","g":3,"on":"コウ","kun":"む(く)","chant":"の どうがまえ くちで むかう","r":["ノ","冂","口"]},{"k":"幸","g":3,"on":"コウ","kun":"しあわ(せ)","chant":"つちの したに ならぶ しあわせ さいわい","r":["幸"]},{"k":"港","g":3,"on":"コウ","kun":"みなと","chant":"さんずい ともに へびで みなと","r":["氵","共","巳"]},{"k":"号","g":3,"on":"ゴウ","kun":"","chant":"くちと ひねりで ごう","r":["口","丂"]},{"k":"根","g":3,"on":"コン","kun":"ね","chant":"きに こんで ね","r":["木","艮"]},{"k":"祭","g":3,"on":"サイ","kun":"まつ(り)","chant":"つき また しめすで まつり","r":["月","又","示"]},{"k":"皿","g":3,"on":"","kun":"さら","chant":"おさらの かたち さら","r":["皿"]},{"k":"仕","g":3,"on":"シ","kun":"つか(える)","chant":"にんべんに さむらいで つかえる","r":["イ","士"]},{"k":"死","g":3,"on":"シ","kun":"し(ぬ)","chant":"いち ゆう さじで し","r":["一","夕","ヒ"]},{"k":"使","g":3,"on":"シ","kun":"つか(う)","chant":"にんべん いち くち ばつで つかう","r":["イ","一","口","メ"]},{"k":"始","g":3,"on":"シ","kun":"はじ(める)","chant":"おんなに む くちで はじめ","r":["女","ム","口"]},{"k":"指","g":3,"on":"シ","kun":"ゆび","chant":"てへんに さじと ひで ゆび","r":["扌","ヒ","日"]},{"k":"歯","g":3,"on":"シ","kun":"は","chant":"とまるに ひとに こめで は","r":["止","凵","米"]},{"k":"詩","g":3,"on":"シ","kun":"","chant":"ごんべんに てらで し","r":["言","寺"]},{"k":"次","g":3,"on":"ジ","kun":"つ(ぐ)","chant":"にすいに あくびで つぎ","r":["冫","欠"]},{"k":"事","g":3,"on":"ジ","kun":"こと","chant":"いち くち よに かぎで こと","r":["一","口","ヨ","亅"]},{"k":"持","g":3,"on":"ジ","kun":"も(つ)","chant":"てへんに てらで もつ","r":["扌","寺"]},{"k":"式","g":3,"on":"シキ","kun":"","chant":"こうに よくで しき","r":["工","弋"]},{"k":"実","g":3,"on":"ジツ","kun":"み","chant":"うかんむり ちょんちょん だいで み","r":["宀","ソ","大"]},{"k":"写","g":3,"on":"シャ","kun":"うつ(す)","chant":"わかんむりに あたえるで うつす","r":["冖","与"]},{"k":"者","g":3,"on":"シャ","kun":"もの","chant":"おいかんむりに ひで もの","r":["耂","日"]},{"k":"主","g":3,"on":"シュ","kun":"ぬし","chant":"てんに おうで ぬし","r":["丶","王"]},{"k":"守","g":3,"on":"シュ・ス","kun":"まも(る)","chant":"うかんむりに すんで まもる","r":["宀","寸"]},{"k":"取","g":3,"on":"シュ","kun":"と(る)","chant":"みみに またで とる","r":["耳","又"]},{"k":"酒","g":3,"on":"シュ","kun":"さけ","chant":"さんずいに とりで さけ","r":["氵","酉"]},{"k":"受","g":3,"on":"ジュ","kun":"う(ける)","chant":"つめ わかんむり またで うける","r":["爫","冖","又"]},{"k":"州","g":3,"on":"シュウ","kun":"","chant":"かわの そばに すが ならぶ しゅう","r":["州"]},{"k":"拾","g":3,"on":"シュウ","kun":"ひろ(う)","chant":"てへんに あうで ひろう","r":["扌","合"]},{"k":"終","g":3,"on":"シュウ","kun":"お(わる)","chant":"いとに ふゆで おわる","r":["糸","冬"]},{"k":"習","g":3,"on":"シュウ","kun":"なら(う)","chant":"はねに しろで ならう","r":["羽","白"]},{"k":"集","g":3,"on":"シュウ","kun":"あつ(める)","chant":"ふるとりに きで あつまる","r":["隹","木"]},{"k":"住","g":3,"on":"ジュウ","kun":"す(む)","chant":"にんべんに ぬしで すむ","r":["イ","主"]},{"k":"重","g":3,"on":"ジュウ・チョウ","kun":"おも(い)","chant":"の いち さとで おもい","r":["ノ","一","里"]},{"k":"宿","g":3,"on":"シュク","kun":"やど","chant":"うかんむり にんべん ひゃくで やど","r":["宀","イ","百"]},{"k":"所","g":3,"on":"ショ","kun":"ところ","chant":"とに おので ところ","r":["戸","斤"]},{"k":"暑","g":3,"on":"ショ","kun":"あつ(い)","chant":"ひと ものとで あつい","r":["日","者"]},{"k":"助","g":3,"on":"ジョ","kun":"たす(ける)","chant":"かつに ちからで たすける","r":["且","力"]},{"k":"昭","g":3,"on":"ショウ","kun":"","chant":"ひに かたなに くちで しょう","r":["日","刀","口"]},{"k":"消","g":3,"on":"ショウ","kun":"け(す)","chant":"さんずい しょう つきで きえる","r":["氵","小","月"]},{"k":"商","g":3,"on":"ショウ","kun":"","chant":"なべぶた はち どうがまえ る くちで あきない","r":["亠","ハ","冂","ル","口"]},{"k":"章","g":3,"on":"ショウ","kun":"","chant":"たつに はやいで ぶんしょう","r":["立","早"]},{"k":"勝","g":3,"on":"ショウ","kun":"か(つ)","chant":"つき ちょんちょん おっと ちからで かつ","r":["月","ソ","夫","力"]},{"k":"乗","g":3,"on":"ジョウ","kun":"の(る)","chant":"ひとが きに のぼって のる","r":["乗"]},{"k":"植","g":3,"on":"ショク","kun":"う(える)","chant":"きに ただしいで うえる","r":["木","直"]},{"k":"申","g":3,"on":"シン","kun":"もう(す)","chant":"たてぼうが つらぬく もうす","r":["申"]},{"k":"身","g":3,"on":"シン","kun":"み","chant":"おなかの おおきい ひとの かたち み","r":["身"]},{"k":"神","g":3,"on":"シン・ジン","kun":"かみ","chant":"しめすへんに もうすで かみ","r":["ネ","申"]},{"k":"真","g":3,"on":"シン","kun":"ま","chant":"じゅうに ぐで まこと","r":["十","具"]},{"k":"深","g":3,"on":"シン","kun":"ふか(い)","chant":"さんずい わかんむり いち の きで ふかい","r":["氵","冖","一","ノ","木"]},{"k":"進","g":3,"on":"シン","kun":"すす(む)","chant":"しんにょうに ふるとりで すすむ","r":["辶","隹"]},{"k":"世","g":3,"on":"セイ","kun":"よ","chant":"たてぼうと よこぼうが くんで せ","r":["世"]},{"k":"整","g":3,"on":"セイ","kun":"ととの(える)","chant":"たばねて ぼくにょう ただしいで ととのえる","r":["束","攵","正"]},{"k":"昔","g":3,"on":"セキ","kun":"むかし","chant":"にじゅうに ひで むかし","r":["廿","日"]},{"k":"全","g":3,"on":"ゼン","kun":"まった(く)","chant":"いるに おうで ぜんぶ","r":["入","王"]},{"k":"相","g":3,"on":"ソウ・ショウ","kun":"あい","chant":"きに めで あい","r":["木","目"]},{"k":"送","g":3,"on":"ソウ","kun":"おく(る)","chant":"しんにょう ちょんちょん おっとで おくる","r":["辶","ソ","夫"]},{"k":"想","g":3,"on":"ソウ","kun":"","chant":"きに めに こころで おもう","r":["木","目","心"]},{"k":"息","g":3,"on":"ソク","kun":"いき","chant":"みずからの こころで いき","r":["自","心"]},{"k":"速","g":3,"on":"ソク","kun":"はや(い)","chant":"しんにょうに たばで はやい","r":["辶","束"]},{"k":"族","g":3,"on":"ゾク","kun":"","chant":"はたに やで ぞく","r":["方","ノ","一","矢"]},{"k":"他","g":3,"on":"タ","kun":"","chant":"にんべんに なりで ほか","r":["イ","也"]},{"k":"打","g":3,"on":"ダ","kun":"う(つ)","chant":"てへんに ちょうで うつ","r":["扌","丁"]},{"k":"対","g":3,"on":"タイ","kun":"","chant":"ぶんに すんで たい","r":["文","寸"]},{"k":"待","g":3,"on":"タイ","kun":"ま(つ)","chant":"ぎょうにんべんに てらで まつ","r":["彳","寺"]},{"k":"代","g":3,"on":"ダイ","kun":"か(わる)","chant":"にんべんに よくで かわる","r":["イ","弋"]},{"k":"第","g":3,"on":"ダイ","kun":"","chant":"たけに ゆみ の ぼうで だい","r":["竹","弓","ノ","丨"]},{"k":"題","g":3,"on":"ダイ","kun":"","chant":"ひと ひきと おおがいで だい","r":["日","疋","頁"]},{"k":"炭","g":3,"on":"タン","kun":"すみ","chant":"やまに がんだれ ひで すみ","r":["山","厂","火"]},{"k":"短","g":3,"on":"タン","kun":"みじか(い)","chant":"やに まめで みじかい","r":["矢","豆"]},{"k":"談","g":3,"on":"ダン","kun":"","chant":"ごんべんに ひ ひで だん","r":["言","火","火"]},{"k":"着","g":3,"on":"チャク","kun":"き(る)","chant":"ひつじに の めで きる","r":["羊","ノ","目"]},{"k":"注","g":3,"on":"チュウ","kun":"そそ(ぐ)","chant":"さんずいに ぬしで そそぐ","r":["氵","主"]},{"k":"柱","g":3,"on":"チュウ","kun":"はしら","chant":"きに ぬしで はしら","r":["木","主"]},{"k":"丁","g":3,"on":"チョウ","kun":"","chant":"いちに かぎで ちょう","r":["一","亅"]},{"k":"帳","g":3,"on":"チョウ","kun":"","chant":"はばに ながいで ちょう","r":["巾","長"]},{"k":"調","g":3,"on":"チョウ","kun":"しら(べる)","chant":"ごんべん どうがまえ つち くちで しらべる","r":["言","冂","土","口"]},{"k":"追","g":3,"on":"ツイ","kun":"お(う)","chant":"しんにょうに みずからで おう","r":["辶","自"]},{"k":"定","g":3,"on":"テイ","kun":"さだ(まる)","chant":"うかんむりに ひきで さだめる","r":["宀","疋"]},{"k":"庭","g":3,"on":"テイ","kun":"にわ","chant":"まだれ えんにょう にんで にわ","r":["广","廴","壬"]},{"k":"笛","g":3,"on":"テキ","kun":"ふえ","chant":"たけに ゆうで ふえ","r":["竹","由"]},{"k":"鉄","g":3,"on":"テツ","kun":"","chant":"かねに うしなうで てつ","r":["金","失"]},{"k":"転","g":3,"on":"テン","kun":"ころ(ぶ)","chant":"くるまに に むで ころがる","r":["車","二","ム"]},{"k":"都","g":3,"on":"ト","kun":"みやこ","chant":"ものに おおざとで みやこ","r":["者","阝"]},{"k":"度","g":3,"on":"ド","kun":"","chant":"まだれ にじゅう またで たび","r":["广","廿","又"]},{"k":"投","g":3,"on":"トウ","kun":"な(げる)","chant":"てへんに ほこづくりで なげる","r":["扌","殳"]},{"k":"豆","g":3,"on":"トウ","kun":"まめ","chant":"いち くち いち はちで まめ","r":["一","口","一","ハ"]},{"k":"島","g":3,"on":"トウ","kun":"しま","chant":"の しろ いち やまで しま","r":["ノ","白","一","山"]},{"k":"湯","g":3,"on":"トウ","kun":"ゆ","chant":"さんずい ひ いち なかれで ゆ","r":["氵","日","一","勿"]},{"k":"登","g":3,"on":"トウ・ト","kun":"のぼ(る)","chant":"はつがしらに まめで のぼる","r":["癶","豆"]},{"k":"等","g":3,"on":"トウ","kun":"ひと(しい)","chant":"たけに てらで ひとしい","r":["竹","寺"]},{"k":"動","g":3,"on":"ドウ","kun":"うご(かす)","chant":"おもいに ちからで うごく","r":["重","力"]},{"k":"童","g":3,"on":"ドウ","kun":"","chant":"たつに さとで わらべ","r":["立","里"]},{"k":"農","g":3,"on":"ノウ","kun":"","chant":"まがるに たつで のう","r":["曲","辰"]},{"k":"波","g":3,"on":"ハ","kun":"なみ","chant":"さんずいに かわで なみ","r":["氵","皮"]},{"k":"配","g":3,"on":"ハイ","kun":"くば(る)","chant":"とりに おのれで くばる","r":["酉","己"]},{"k":"倍","g":3,"on":"バイ","kun":"","chant":"にんべん たつ くちで ばい","r":["イ","立","口"]},{"k":"箱","g":3,"on":"","kun":"はこ","chant":"たけ き めで はこ","r":["竹","木","目"]},{"k":"畑","g":3,"on":"","kun":"はたけ","chant":"ひに たで はたけ","r":["火","田"]},{"k":"発","g":3,"on":"ハツ・ホッ","kun":"","chant":"はつがしら の いち るで はつ","r":["癶","ノ","一","ル"]},{"k":"反","g":3,"on":"ハン","kun":"そ(らす)","chant":"がんだれに またで はん","r":["厂","又"]},{"k":"坂","g":3,"on":"","kun":"さか","chant":"つちに はんで さか","r":["土","反"]},{"k":"板","g":3,"on":"バン","kun":"いた","chant":"きに はんで いた","r":["木","反"]},{"k":"皮","g":3,"on":"ヒ","kun":"かわ","chant":"けものの かわを はぐ かたち かわ","r":["皮"]},{"k":"悲","g":3,"on":"ヒ","kun":"かな(しい)","chant":"ひに こころで かなしい","r":["非","心"]},{"k":"美","g":3,"on":"ビ","kun":"うつく(しい)","chant":"ひつじが だいで うつくしい","r":["羊","大"]},{"k":"鼻","g":3,"on":"ビ","kun":"はな","chant":"みずから た にじゅうあしで はな","r":["自","田","廾"]},{"k":"筆","g":3,"on":"ヒツ","kun":"ふで","chant":"たけに いつで ふで","r":["竹","聿"]},{"k":"氷","g":3,"on":"ヒョウ","kun":"こおり","chant":"てんに みずで こおり","r":["丶","水"]},{"k":"表","g":3,"on":"ヒョウ","kun":"おもて","chant":"つちと ころもが かさなる おもて","r":["表"]},{"k":"秒","g":3,"on":"ビョウ","kun":"","chant":"のぎに すくないで びょう","r":["禾","少"]},{"k":"病","g":3,"on":"ビョウ","kun":"やまい","chant":"やまいだれ いち どうがまえ ひとで びょうき","r":["疒","一","冂","人"]},{"k":"品","g":3,"on":"ヒン","kun":"しな","chant":"くち くち くちで しな","r":["口","口","口"]},{"k":"負","g":3,"on":"フ","kun":"ま(ける)","chant":"くに かいで まける","r":["ク","貝"]},{"k":"部","g":3,"on":"ブ","kun":"","chant":"たつ くち おおざとで ぶ","r":["立","口","阝"]},{"k":"服","g":3,"on":"フク","kun":"","chant":"つき ふしづの またで ふく","r":["月","卩","又"]},{"k":"福","g":3,"on":"フク","kun":"","chant":"しめすへん いち くち たで ふく","r":["ネ","一","口","田"]},{"k":"物","g":3,"on":"ブツ・モツ","kun":"もの","chant":"うしに なかれで もの","r":["牛","勿"]},{"k":"平","g":3,"on":"ヘイ・ビョウ","kun":"たい(ら)","chant":"ちょんちょん ほすで たいら","r":["ソ","干"]},{"k":"返","g":3,"on":"ヘン","kun":"かえ(す)","chant":"しんにょうに はんで かえす","r":["辶","反"]},{"k":"勉","g":3,"on":"ベン","kun":"","chant":"く ひ るに ちからで つとめる","r":["ク","日","ル","力"]},{"k":"放","g":3,"on":"ホウ","kun":"はな(す)","chant":"ほうに ぼくにょうで はなつ","r":["方","攵"]},{"k":"味","g":3,"on":"ミ","kun":"あじ","chant":"くちに いち きで あじ","r":["口","一","木"]},{"k":"命","g":3,"on":"メイ","kun":"いのち","chant":"あうに ふしづので いのち","r":["合","卩"]},{"k":"面","g":3,"on":"メン","kun":"おも","chant":"かおの かたち めん","r":["面"]},{"k":"問","g":3,"on":"モン","kun":"と(う)","chant":"もんに くちで とう","r":["門","口"]},{"k":"役","g":3,"on":"ヤク","kun":"","chant":"ぎょうにんべん ほこづくりで やく","r":["彳","殳"]},{"k":"薬","g":3,"on":"ヤク","kun":"くすり","chant":"くさかんむりに らくで くすり","r":["艹","楽"]},{"k":"由","g":3,"on":"ユ・ユウ・ユイ","kun":"","chant":"たの うえが ぬけて ゆう","r":["由"]},{"k":"油","g":3,"on":"ユ","kun":"あぶら","chant":"さんずいに ゆうで あぶら","r":["氵","由"]},{"k":"有","g":3,"on":"ユウ","kun":"あ(る)","chant":"なに つきで ある","r":["ナ","月"]},{"k":"遊","g":3,"on":"ユウ","kun":"あそ(ぶ)","chant":"しんにょう ほう の いち こで あそぶ","r":["辶","方","ノ","一","子"]},{"k":"予","g":3,"on":"ヨ","kun":"","chant":"まに いち かぎで あらかじめ","r":["マ","一","亅"]},{"k":"羊","g":3,"on":"ヨウ","kun":"ひつじ","chant":"ちょんちょん おうで ひつじ","r":["ソ","王"]},{"k":"洋","g":3,"on":"ヨウ","kun":"","chant":"さんずいに ひつじで たいよう","r":["氵","羊"]},{"k":"様","g":3,"on":"ヨウ","kun":"","chant":"きに ひつじに みずで さま","r":["木","羊","水"]},{"k":"葉","g":3,"on":"ヨウ","kun":"は","chant":"くさかんむりに よに きで は","r":["艹","世","木"]},{"k":"陽","g":3,"on":"ヨウ","kun":"","chant":"こざとに ひ いち なかれで よう","r":["阝","日","一","勿"]},{"k":"落","g":3,"on":"ラク","kun":"お(ちる)","chant":"くさ さんずい ふゆがしら くちで おちる","r":["艹","氵","夂","口"]},{"k":"流","g":3,"on":"リュウ","kun":"なが(れる)","chant":"さんずい なべぶた む かわで ながれる","r":["氵","亠","ム","川"]},{"k":"旅","g":3,"on":"リョ","kun":"たび","chant":"ほう の いち ひと ひとで たび","r":["方","ノ","一","人","人"]},{"k":"両","g":3,"on":"リョウ","kun":"","chant":"いち どうがまえ やまで りょう","r":["一","冂","山"]},{"k":"緑","g":3,"on":"リョク","kun":"みどり","chant":"いとに ろくで みどり","r":["糸","彔"]},{"k":"礼","g":3,"on":"レイ","kun":"","chant":"しめすへんに おつで れい","r":["ネ","乚"]},{"k":"列","g":3,"on":"レツ","kun":"","chant":"いち ゆう りっとうで れつ","r":["一","夕","リ"]},{"k":"練","g":3,"on":"レン","kun":"ね(る)","chant":"いとに かんで ねる","r":["糸","柬"]},{"k":"路","g":3,"on":"ロ・ジ","kun":"","chant":"あしに ふゆがしら くちで みち","r":["足","夂","口"]},{"k":"和","g":3,"on":"ワ","kun":"","chant":"のぎに くちで やわらぐ","r":["禾","口"]},{"k":"愛","g":4,"on":"アイ","kun":"","chant":"つめ わかんむり こころ ふゆがしらで あい","r":["爫","冖","心","夂"]},{"k":"案","g":4,"on":"アン","kun":"","chant":"うかんむり おんな きで あん","r":["宀","女","木"]},{"k":"位","g":4,"on":"イ","kun":"くら(い)","chant":"にんべんに たつで くらい","r":["イ","立"]},{"k":"以","g":4,"on":"イ","kun":"もっ(て)","chant":"れ てん ひとで もって い","r":["レ","丶","人"]},{"k":"衣","g":4,"on":"イ","kun":"ころも","chant":"えりを あわせた かたち ころも","r":["衣"]},{"k":"茨","g":4,"on":"","kun":"いばら","chant":"くさ にすい あくびで いばら","r":["艹","冫","欠"]},{"k":"印","g":4,"on":"イン","kun":"しるし","chant":"つめに ふしづので いん","r":["爪","卩"]},{"k":"英","g":4,"on":"エイ","kun":"","chant":"くさかんむりに まんなかで えい","r":["艹","央"]},{"k":"栄","g":4,"on":"エイ","kun":"さか(える)","chant":"つ わかんむり きで さかえる","r":["ツ","冖","木"]},{"k":"媛","g":4,"on":"エン","kun":"ひめ","chant":"おんな つめ いち ともで ひめ","r":["女","爫","一","友"]},{"k":"塩","g":4,"on":"エン","kun":"しお","chant":"つち の いち くち さらで しお","r":["土","ノ","一","口","皿"]},{"k":"億","g":4,"on":"オク","kun":"","chant":"にんべん おと こころで おく","r":["イ","音","心"]},{"k":"岡","g":4,"on":"コウ","kun":"おか","chant":"どうがまえ ばつ てん やまで おか","r":["冂","メ","丶","山"]},{"k":"沖","g":4,"on":"チュウ","kun":"おき","chant":"さんずいに なかで おき","r":["氵","中"]},{"k":"加","g":4,"on":"カ","kun":"くわ(える)","chant":"ちからに くちで くわえる","r":["力","口"]},{"k":"果","g":4,"on":"カ","kun":"は(たす)","chant":"ひに きで はたす","r":["日","木"]},{"k":"貨","g":4,"on":"カ","kun":"","chant":"にんべん さじ かいで か","r":["イ","ヒ","貝"]},{"k":"課","g":4,"on":"カ","kun":"","chant":"ごんべんに はたすで か","r":["言","果"]},{"k":"賀","g":4,"on":"ガ","kun":"","chant":"ちから くち かいで が","r":["力","口","貝"]},{"k":"芽","g":4,"on":"ガ","kun":"め","chant":"くさかんむりに きばで め","r":["艹","牙"]},{"k":"改","g":4,"on":"カイ","kun":"あらた(める)","chant":"おのれに ぼくにょうで あらためる","r":["己","攵"]},{"k":"械","g":4,"on":"カイ","kun":"","chant":"きに ほこ にじゅうあしで かい","r":["木","戈","廾"]},{"k":"害","g":4,"on":"ガイ","kun":"","chant":"うかんむり ほう くちで がい","r":["宀","丰","口"]},{"k":"各","g":4,"on":"カク","kun":"おのおの","chant":"ふゆがしらに くちで おのおの","r":["夂","口"]},{"k":"覚","g":4,"on":"カク","kun":"おぼ(える)","chant":"つ わかんむり みるで おぼえる","r":["ツ","冖","見"]},{"k":"潟","g":4,"on":"","kun":"かた","chant":"さんずい うす わかんむり れっかで かた","r":["氵","臼","冖","灬"]},{"k":"完","g":4,"on":"カン","kun":"","chant":"うかんむりに もとで かん","r":["宀","元"]},{"k":"官","g":4,"on":"カン","kun":"","chant":"やねの したに おかの かたち やくにん","r":["官"]},{"k":"管","g":4,"on":"カン","kun":"くだ","chant":"たけに かんで くだ","r":["竹","官"]},{"k":"関","g":4,"on":"カン・セキ","kun":"かか(わる)","chant":"もんに ちょんちょん おっとで せき","r":["門","ソ","夫"]},{"k":"観","g":4,"on":"カン","kun":"み(る)","chant":"また ふるとり みるで かん","r":["又","隹","見"]},{"k":"願","g":4,"on":"ガン","kun":"ねが(う)","chant":"がんだれ しろ しょう おおがいで ねがう","r":["厂","白","小","頁"]},{"k":"希","g":4,"on":"キ","kun":"","chant":"ばつに な はばで のぞむ","r":["メ","ナ","巾"]},{"k":"季","g":4,"on":"キ","kun":"","chant":"のぎに こで き","r":["禾","子"]},{"k":"旗","g":4,"on":"キ","kun":"はた","chant":"ほう の いち その はた","r":["方","ノ","一","其"]},{"k":"器","g":4,"on":"キ","kun":"うつわ","chant":"くち くち いぬ くち くちで うつわ","r":["口","口","犬","口","口"]},{"k":"機","g":4,"on":"キ","kun":"はた","chant":"きに よう よう ひと ほこで はた","r":["木","幺","幺","人","戈"]},{"k":"岐","g":4,"on":"キ","kun":"","chant":"やまに ささえるで ぎ","r":["山","支"]},{"k":"議","g":4,"on":"ギ","kun":"","chant":"ごんべん ひつじ われで ぎ","r":["言","羊","我"]},{"k":"求","g":4,"on":"キュウ","kun":"もと(める)","chant":"みずが ほしくて もとめる","r":["求"]},{"k":"泣","g":4,"on":"キュウ","kun":"な(く)","chant":"さんずいに たつで なく","r":["氵","立"]},{"k":"給","g":4,"on":"キュウ","kun":"たま(う)","chant":"いとに あうで きゅう","r":["糸","合"]},{"k":"挙","g":4,"on":"キョ","kun":"あ(げる)","chant":"つ あたえる てで あげる","r":["ツ","与","手"]},{"k":"漁","g":4,"on":"ギョ・リョウ","kun":"","chant":"さんずいに さかなで りょう","r":["氵","魚"]},{"k":"共","g":4,"on":"キョウ","kun":"とも","chant":"にじゅうに はちで とも","r":["廿","ハ"]},{"k":"協","g":4,"on":"キョウ","kun":"","chant":"じゅうに ちから ちから ちからで きょう","r":["十","力","力","力"]},{"k":"鏡","g":4,"on":"キョウ","kun":"かがみ","chant":"かね たつ ひ るで かがみ","r":["金","立","日","ル"]},{"k":"競","g":4,"on":"キョウ・ケイ","kun":"きそ(う)","chant":"たつ あに たつ あにで きそう","r":["立","兄","立","兄"]},{"k":"極","g":4,"on":"キョク・ゴク","kun":"きわ(める)","chant":"きに りょう くち また いちで きわめる","r":["木","了","口","又","一"]},{"k":"熊","g":4,"on":"ユウ","kun":"くま","chant":"む つき さじ さじ れっかで くま","r":["ム","月","ヒ","ヒ","灬"]},{"k":"訓","g":4,"on":"クン","kun":"","chant":"ごんべんに かわで くん","r":["言","川"]},{"k":"軍","g":4,"on":"グン","kun":"","chant":"わかんむりに くるまで ぐん","r":["冖","車"]},{"k":"郡","g":4,"on":"グン","kun":"","chant":"いん くち おおざとで ぐん","r":["尹","口","阝"]},{"k":"群","g":4,"on":"グン","kun":"む(れる)","chant":"きみに ひつじで むれ","r":["君","羊"]},{"k":"径","g":4,"on":"ケイ","kun":"","chant":"ぎょうにんべん また つちで けい","r":["彳","又","土"]},{"k":"景","g":4,"on":"ケイ","kun":"","chant":"ひに きょうで けい","r":["日","京"]},{"k":"芸","g":4,"on":"ゲイ","kun":"","chant":"くさ に むで げい","r":["艹","二","ム"]},{"k":"欠","g":4,"on":"ケツ","kun":"か(ける)","chant":"の いち ひとで けつ","r":["ノ","一","人"]},{"k":"結","g":4,"on":"ケツ","kun":"むす(ぶ)","chant":"いとに さむらい くちで むすぶ","r":["糸","士","口"]},{"k":"建","g":4,"on":"ケン","kun":"た(てる)","chant":"いつに えんにょうで たてる","r":["聿","廴"]},{"k":"健","g":4,"on":"ケン","kun":"すこ(やか)","chant":"にんべん いつ えんにょうで けん","r":["イ","聿","廴"]},{"k":"験","g":4,"on":"ケン","kun":"","chant":"うまに ひと いち くち ひとで けん","r":["馬","人","一","口","人"]},{"k":"固","g":4,"on":"コ","kun":"かた(める)","chant":"かこみに ふるいで かたい","r":["囗","古"]},{"k":"功","g":4,"on":"コウ","kun":"","chant":"こうに ちからで こう","r":["工","力"]},{"k":"好","g":4,"on":"コウ","kun":"す(き)","chant":"おんなに こで すき","r":["女","子"]},{"k":"候","g":4,"on":"コウ","kun":"そうろう","chant":"にんべん ぼう の いち やで こう","r":["イ","丨","ノ","一","矢"]},{"k":"香","g":4,"on":"コウ・キョウ","kun":"か","chant":"のぎに ひで かおり","r":["禾","日"]},{"k":"最","g":4,"on":"サイ","kun":"もっと(も)","chant":"ひ みみ またで もっとも","r":["日","耳","又"]},{"k":"埼","g":4,"on":"サイ","kun":"","chant":"つち だい ちょう くちで さい","r":["土","大","丁","口"]},{"k":"材","g":4,"on":"ザイ","kun":"","chant":"きに さいで ざい","r":["木","才"]},{"k":"昨","g":4,"on":"サク","kun":"","chant":"ひに たちまちで きのう","r":["日","乍"]},{"k":"佐","g":4,"on":"サ","kun":"","chant":"にんべんに ひだりで さ","r":["イ","左"]},{"k":"崎","g":4,"on":"キ","kun":"さき","chant":"やま だい ちょう くちで さき","r":["山","大","丁","口"]},{"k":"札","g":4,"on":"サツ","kun":"ふだ","chant":"きに おつで ふだ","r":["木","乚"]},{"k":"刷","g":4,"on":"サツ","kun":"す(る)","chant":"やね はば りっとうで する","r":["尸","巾","リ"]},{"k":"察","g":4,"on":"サツ","kun":"","chant":"うかんむりに まつりで さつ","r":["宀","祭"]},{"k":"参","g":4,"on":"サン","kun":"まい(る)","chant":"む だい みで さん","r":["ム","大","ミ"]},{"k":"産","g":4,"on":"サン","kun":"う(む)","chant":"なべぶた がんだれ ちょんちょん せいで うむ","r":["亠","厂","ソ","生"]},{"k":"散","g":4,"on":"サン","kun":"ち(る)","chant":"にじゅう つき ぼくにょうで ちる","r":["廿","月","攵"]},{"k":"残","g":4,"on":"ザン","kun":"のこ(る)","chant":"いち ゆう に ほこで のこる","r":["一","夕","二","戈"]},{"k":"氏","g":4,"on":"シ","kun":"うじ","chant":"ひとの かたち うじ","r":["氏"]},{"k":"滋","g":4,"on":"ジ","kun":"","chant":"さんずい くさ よう ようで じ","r":["氵","艹","幺","幺"]},{"k":"司","g":4,"on":"シ","kun":"つかさど(る)","chant":"ふ いち くちで つかさ","r":["フ","一","口"]},{"k":"試","g":4,"on":"シ","kun":"こころ(みる)","chant":"ごんべん こう よくで ためす","r":["言","工","弋"]},{"k":"児","g":4,"on":"ジ","kun":"","chant":"ぼう ひ るで じ","r":["丨","日","ル"]},{"k":"治","g":4,"on":"ジ・チ","kun":"おさ(める)","chant":"さんずい む くちで おさめる","r":["氵","ム","口"]},{"k":"鹿","g":4,"on":"","kun":"しか","chant":"つのを もつ しかの かたち しか","r":["鹿"]},{"k":"失","g":4,"on":"シツ","kun":"うしな(う)","chant":"の おっとで うしなう","r":["ノ","夫"]},{"k":"借","g":4,"on":"シャク","kun":"か(りる)","chant":"にんべん にじゅう ひで かりる","r":["イ","廿","日"]},{"k":"種","g":4,"on":"シュ","kun":"たね","chant":"のぎに おもいで たね","r":["禾","重"]},{"k":"周","g":4,"on":"シュウ","kun":"まわ(り)","chant":"どうがまえ つち くちで まわり","r":["冂","土","口"]},{"k":"祝","g":4,"on":"シュク","kun":"いわ(う)","chant":"しめすへんに あにで いわう","r":["ネ","兄"]},{"k":"順","g":4,"on":"ジュン","kun":"","chant":"かわに おおがいで じゅん","r":["川","頁"]},{"k":"初","g":4,"on":"ショ","kun":"はじ(め)","chant":"ころもへんに かたなで はじめ","r":["衤","刀"]},{"k":"松","g":4,"on":"ショウ","kun":"まつ","chant":"きに はち むで まつ","r":["木","ハ","ム"]},{"k":"笑","g":4,"on":"ショウ","kun":"わら(う)","chant":"たけに ようで わらう","r":["竹","夭"]},{"k":"唱","g":4,"on":"ショウ","kun":"とな(える)","chant":"くちに ひ ひで となえる","r":["口","日","日"]},{"k":"焼","g":4,"on":"ショウ","kun":"や(く)","chant":"ひに つち つち るで やく","r":["火","土","土","ル"]},{"k":"照","g":4,"on":"ショウ","kun":"て(る)","chant":"ひ かたな くち れっかで てる","r":["日","刀","口","灬"]},{"k":"城","g":4,"on":"ジョウ","kun":"しろ","chant":"つちに なるで しろ","r":["土","成"]},{"k":"縄","g":4,"on":"ジョウ","kun":"なわ","chant":"いとに くち むしで なわ","r":["糸","口","虫"]},{"k":"臣","g":4,"on":"シン","kun":"","chant":"めを みひらく かたち しん","r":["臣"]},{"k":"信","g":4,"on":"シン","kun":"","chant":"にんべんに ごんで しん","r":["イ","言"]},{"k":"井","g":4,"on":"セイ・ショウ","kun":"い","chant":"に の ぼうで い","r":["二","ノ","丨"]},{"k":"成","g":4,"on":"セイ","kun":"な(る)","chant":"ほこを もって なす せい","r":["成"]},{"k":"省","g":4,"on":"ショウ・セイ","kun":"はぶ(く)","chant":"すくないに めで はぶく","r":["少","目"]},{"k":"清","g":4,"on":"セイ","kun":"きよ(い)","chant":"さんずいに あおで きよい","r":["氵","青"]},{"k":"静","g":4,"on":"セイ","kun":"しず(か)","chant":"あお く よ かぎで しずか","r":["青","ク","ヨ","亅"]},{"k":"席","g":4,"on":"セキ","kun":"","chant":"まだれ にじゅう はばで せき","r":["广","廿","巾"]},{"k":"積","g":4,"on":"セキ","kun":"つ(む)","chant":"のぎ ほう かいで つむ","r":["禾","丰","貝"]},{"k":"折","g":4,"on":"セツ","kun":"お(る)","chant":"てへんに おので おる","r":["扌","斤"]},{"k":"節","g":4,"on":"セツ","kun":"ふし","chant":"たけに きゅう ふしづので ふし","r":["竹","皀","卩"]},{"k":"説","g":4,"on":"セツ","kun":"と(く)","chant":"ごんべん ちょんちょん くち るで せつ","r":["言","ソ","口","ル"]},{"k":"浅","g":4,"on":"セン","kun":"あさ(い)","chant":"さんずい に ほこで あさい","r":["氵","二","戈"]},{"k":"戦","g":4,"on":"セン","kun":"いくさ","chant":"つ ひ じゅう ほこで たたかう","r":["ツ","日","十","戈"]},{"k":"選","g":4,"on":"セン","kun":"えら(ぶ)","chant":"しんにょう おのれ おのれ ともで えらぶ","r":["辶","己","己","共"]},{"k":"然","g":4,"on":"ゼン・ネン","kun":"","chant":"にくづき いぬ れっかで ぜん","r":["にくづき","犬","灬"]},{"k":"争","g":4,"on":"ソウ","kun":"あらそ(う)","chant":"く よ かぎで あらそう","r":["ク","ヨ","亅"]},{"k":"倉","g":4,"on":"ソウ","kun":"くら","chant":"ひとが とに くちで くら","r":["人","戸","口"]},{"k":"巣","g":4,"on":"ソウ","kun":"す","chant":"つ ひ きで す","r":["ツ","日","木"]},{"k":"束","g":4,"on":"ソク","kun":"たば","chant":"きに くちで たば","r":["木","口"]},{"k":"側","g":4,"on":"ソク","kun":"かわ","chant":"にんべん かい りっとうで がわ","r":["イ","貝","リ"]},{"k":"続","g":4,"on":"ゾク","kun":"つづ(く)","chant":"いと さむらい わかんむり るで つづく","r":["糸","士","冖","ル"]},{"k":"卒","g":4,"on":"ソツ","kun":"","chant":"なべぶた ひと ひと じゅうで そつ","r":["亠","人","人","十"]},{"k":"孫","g":4,"on":"ソン","kun":"まご","chant":"こに の いとで まご","r":["子","ノ","糸"]},{"k":"帯","g":4,"on":"タイ","kun":"おび","chant":"にじゅう わかんむり はばで おび","r":["廿","冖","巾"]},{"k":"隊","g":4,"on":"タイ","kun":"","chant":"こざと ちょんちょん ぶたで たい","r":["阝","ソ","豕"]},{"k":"達","g":4,"on":"タツ","kun":"","chant":"しんにょう つち ひつじで たっする","r":["辶","土","羊"]},{"k":"単","g":4,"on":"タン","kun":"","chant":"つ ひ じゅうで たん","r":["ツ","日","十"]},{"k":"置","g":4,"on":"チ","kun":"お(く)","chant":"あみがしらに ただしいで おく","r":["罒","直"]},{"k":"仲","g":4,"on":"チュウ","kun":"なか","chant":"にんべんに なかで なか","r":["イ","中"]},{"k":"兆","g":4,"on":"チョウ","kun":"きざ(し)","chant":"ひびわれの かたち ちょう","r":["兆"]},{"k":"低","g":4,"on":"テイ","kun":"ひく(い)","chant":"にんべん うじ いちで ひくい","r":["イ","氏","一"]},{"k":"底","g":4,"on":"テイ","kun":"そこ","chant":"まだれ うじ いちで そこ","r":["广","氏","一"]},{"k":"的","g":4,"on":"テキ","kun":"まと","chant":"しろ く てんで まと","r":["白","ク","丶"]},{"k":"典","g":4,"on":"テン","kun":"","chant":"まがるに はちで てん","r":["曲","ハ"]},{"k":"伝","g":4,"on":"デン","kun":"つた(わる)","chant":"にんべん に むで つたえる","r":["イ","二","ム"]},{"k":"徒","g":4,"on":"ト","kun":"","chant":"ぎょうにんべんに はしるで と","r":["彳","走"]},{"k":"努","g":4,"on":"ド","kun":"つと(める)","chant":"おんな また ちからで つとめる","r":["女","又","力"]},{"k":"灯","g":4,"on":"トウ","kun":"ひ","chant":"ひに ちょうで あかり","r":["火","丁"]},{"k":"徳","g":4,"on":"トク","kun":"","chant":"ぎょうにんべん じゅう よん こころで とく","r":["彳","十","四","心"]},{"k":"栃","g":4,"on":"","kun":"とち","chant":"きに がんだれ まんで とち","r":["木","厂","万"]},{"k":"特","g":4,"on":"トク","kun":"","chant":"うしに てらで とく","r":["牛","寺"]},{"k":"働","g":4,"on":"ドウ","kun":"はたら(く)","chant":"にんべん おもい ちからで はたらく","r":["イ","重","力"]},{"k":"奈","g":4,"on":"ナ","kun":"","chant":"だいに しめすで な","r":["大","示"]},{"k":"梨","g":4,"on":"リ","kun":"なし","chant":"のぎ りっとう きで なし","r":["禾","リ","木"]},{"k":"熱","g":4,"on":"ネツ","kun":"あつ(い)","chant":"つち はち つち まる れっかで あつい","r":["土","ハ","土","丸","灬"]},{"k":"念","g":4,"on":"ネン","kun":"","chant":"いまに こころで ねん","r":["今","心"]},{"k":"敗","g":4,"on":"ハイ","kun":"やぶ(れる)","chant":"かいに ぼくにょうで やぶれる","r":["貝","攵"]},{"k":"梅","g":4,"on":"バイ","kun":"うめ","chant":"きに まいで うめ","r":["木","毎"]},{"k":"博","g":4,"on":"ハク","kun":"","chant":"じゅうに ほ すんで はく","r":["十","甫","寸"]},{"k":"飯","g":4,"on":"ハン","kun":"めし","chant":"しょくへんに はんで めし","r":["食","反"]},{"k":"阪","g":4,"on":"ハン","kun":"","chant":"こざとに はんで さか","r":["阝","反"]},{"k":"飛","g":4,"on":"ヒ","kun":"と(ぶ)","chant":"つばさを ひろげて とぶ","r":["飛"]},{"k":"必","g":4,"on":"ヒツ","kun":"かなら(ず)","chant":"こころに の かならず","r":["心","ノ"]},{"k":"票","g":4,"on":"ヒョウ","kun":"","chant":"にしに しめすで ひょう","r":["西","示"]},{"k":"標","g":4,"on":"ヒョウ","kun":"","chant":"きに にし しめすで ひょう","r":["木","西","示"]},{"k":"不","g":4,"on":"フ","kun":"","chant":"いちに しょうで ふ","r":["一","小"]},{"k":"夫","g":4,"on":"フ・フウ","kun":"おっと","chant":"に ひとで おっと","r":["二","人"]},{"k":"付","g":4,"on":"フ","kun":"つ(く)","chant":"にんべんに すんで つける","r":["イ","寸"]},{"k":"府","g":4,"on":"フ","kun":"","chant":"まだれ にんべん すんで ふ","r":["广","イ","寸"]},{"k":"阜","g":4,"on":"フ","kun":"","chant":"みずから じゅうで ふ","r":["自","十"]},{"k":"富","g":4,"on":"フ・フウ","kun":"と(む)","chant":"うかんむり いち くち たで とむ","r":["宀","一","口","田"]},{"k":"副","g":4,"on":"フク","kun":"","chant":"いち くち た りっとうで ふく","r":["一","口","田","リ"]},{"k":"兵","g":4,"on":"ヘイ・ヒョウ","kun":"つわもの","chant":"おの いち はちで へい","r":["斤","一","ハ"]},{"k":"別","g":4,"on":"ベツ","kun":"わか(れる)","chant":"くち ちから りっとうで わかれる","r":["口","力","リ"]},{"k":"変","g":4,"on":"ヘン","kun":"か(わる)","chant":"なべぶた しょう ふゆがしらで かわる","r":["亠","小","夂"]},{"k":"辺","g":4,"on":"ヘン","kun":"あた(り)","chant":"しんにょうに かたなで あたり","r":["辶","刀"]},{"k":"便","g":4,"on":"ベン・ビン","kun":"たよ(り)","chant":"にんべん いち ひ ばつで べん","r":["イ","一","日","メ"]},{"k":"包","g":4,"on":"ホウ","kun":"つつ(む)","chant":"くに へびで つつむ","r":["ク","巳"]},{"k":"法","g":4,"on":"ホウ","kun":"","chant":"さんずいに さるで ほう","r":["氵","去"]},{"k":"望","g":4,"on":"ボウ","kun":"のぞ(む)","chant":"なきに つき おうで のぞむ","r":["亡","月","王"]},{"k":"牧","g":4,"on":"ボク","kun":"まき","chant":"うしに ぼくにょうで まき","r":["牛","攵"]},{"k":"末","g":4,"on":"マツ","kun":"すえ","chant":"いちに きで すえ","r":["一","木"]},{"k":"満","g":4,"on":"マン","kun":"み(ちる)","chant":"さんずい くさ りょうで みちる","r":["氵","艹","両"]},{"k":"未","g":4,"on":"ミ","kun":"","chant":"いちに きで いまだ","r":["一","木"]},{"k":"民","g":4,"on":"ミン","kun":"たみ","chant":"ひとびとの かたち たみ","r":["民"]},{"k":"無","g":4,"on":"ム・ブ","kun":"な(い)","chant":"なにも ない かたち む","r":["無"]},{"k":"約","g":4,"on":"ヤク","kun":"","chant":"いと く てんで やく","r":["糸","ク","丶"]},{"k":"勇","g":4,"on":"ユウ","kun":"いさ(む)","chant":"ま よう ちからで いさましい","r":["マ","用","力"]},{"k":"要","g":4,"on":"ヨウ","kun":"い(る)","chant":"にしに おんなで かなめ","r":["西","女"]},{"k":"養","g":4,"on":"ヨウ","kun":"やしな(う)","chant":"ひつじに しょくで やしなう","r":["羊","食"]},{"k":"浴","g":4,"on":"ヨク","kun":"あ(びる)","chant":"さんずいに たにで あびる","r":["氵","谷"]},{"k":"利","g":4,"on":"リ","kun":"き(く)","chant":"のぎに りっとうで り","r":["禾","リ"]},{"k":"陸","g":4,"on":"リク","kun":"","chant":"こざと つち はち つちで りく","r":["阝","土","ハ","土"]},{"k":"良","g":4,"on":"リョウ","kun":"よ(い)","chant":"てんに こんで よい","r":["丶","艮"]},{"k":"料","g":4,"on":"リョウ","kun":"","chant":"こめに とで りょう","r":["米","斗"]},{"k":"量","g":4,"on":"リョウ","kun":"はか(る)","chant":"ひ いち さとで はかる","r":["日","一","里"]},{"k":"輪","g":4,"on":"リン","kun":"わ","chant":"くるま ひと いち さつで わ","r":["車","人","一","冊"]},{"k":"類","g":4,"on":"ルイ","kun":"","chant":"こめ だい おおがいで るい","r":["米","大","頁"]},{"k":"令","g":4,"on":"レイ","kun":"","chant":"ひと いち まで れい","r":["人","一","マ"]},{"k":"冷","g":4,"on":"レイ","kun":"つめ(たい)","chant":"にすい ひと いち まで つめたい","r":["冫","人","一","マ"]},{"k":"例","g":4,"on":"レイ","kun":"たと(える)","chant":"にんべん いち ゆう りっとうで たとえ","r":["イ","一","夕","リ"]},{"k":"連","g":4,"on":"レン","kun":"つら(なる)","chant":"しんにょうに くるまで つらなる","r":["辶","車"]},{"k":"老","g":4,"on":"ロウ","kun":"お(いる)","chant":"おいかんむりに さじで おいる","r":["耂","ヒ"]},{"k":"労","g":4,"on":"ロウ","kun":"","chant":"つ わかんむり ちからで ろう","r":["ツ","冖","力"]},{"k":"康","g":4,"on":"コウ","kun":"","chant":"まだれ よ したみずで こう","r":["广","ヨ","氺"]},{"k":"差","g":4,"on":"サ","kun":"さ","chant":"ひつじに こうで さ","r":["羊","工"]},{"k":"菜","g":4,"on":"サイ","kun":"な","chant":"くさ つめ きで な","r":["艹","爫","木"]},{"k":"街","g":4,"on":"ガイ","kun":"まち","chant":"ぎょうにんべん つち つち ちょくで まち","r":["彳","土","土","亍"]},{"k":"辞","g":4,"on":"ジ","kun":"","chant":"せん くち からいで やめる","r":["千","口","辛"]},{"k":"録","g":4,"on":"ロク","kun":"","chant":"かね よ したみずで ろく","r":["金","ヨ","氺"]},{"k":"圧","g":5,"on":"アツ","kun":"","chant":"がんだれに つちで あつ","r":["厂","土"]},{"k":"囲","g":5,"on":"イ","kun":"かこ(む)","chant":"かこみに いで かこむ","r":["囗","井"]},{"k":"移","g":5,"on":"イ","kun":"うつ(る)","chant":"のぎに おおいで うつる","r":["禾","多"]},{"k":"因","g":5,"on":"イン","kun":"よ(る)","chant":"かこみに だいで いん","r":["囗","大"]},{"k":"永","g":5,"on":"エイ","kun":"なが(い)","chant":"てんに みずで ながい","r":["丶","水"]},{"k":"営","g":5,"on":"エイ","kun":"いとな(む)","chant":"つ わかんむり くち ぼう くちで いとなむ","r":["ツ","冖","口","丨","口"]},{"k":"衛","g":5,"on":"エイ","kun":"","chant":"ぎょうにんべん なめしがわ ちょくで まもる","r":["彳","韋","亍"]},{"k":"易","g":5,"on":"エキ・イ","kun":"やさ(しい)","chant":"ひに なかれで やさしい","r":["日","勿"]},{"k":"益","g":5,"on":"エキ・ヤク","kun":"","chant":"ちょんちょん いち ちょんちょん さらで えき","r":["ソ","一","ソ","皿"]},{"k":"液","g":5,"on":"エキ","kun":"","chant":"さんずいに よるで えき","r":["氵","夜"]},{"k":"演","g":5,"on":"エン","kun":"","chant":"さんずい うかんむり いち ゆう はちで えん","r":["氵","宀","一","由","ハ"]},{"k":"応","g":5,"on":"オウ","kun":"こた(える)","chant":"まだれに こころで おう","r":["广","心"]},{"k":"往","g":5,"on":"オウ","kun":"","chant":"ぎょうにんべんに ぬしで ゆく","r":["彳","主"]},{"k":"桜","g":5,"on":"オウ","kun":"さくら","chant":"きに つ おんなで さくら","r":["木","ツ","女"]},{"k":"可","g":5,"on":"カ","kun":"べ(き)","chant":"ちょうに くちで か","r":["丁","口"]},{"k":"仮","g":5,"on":"カ・ケ","kun":"かり","chant":"にんべんに はんで かり","r":["イ","反"]},{"k":"価","g":5,"on":"カ","kun":"あたい","chant":"にんべんに にしで あたい","r":["イ","西"]},{"k":"河","g":5,"on":"カ","kun":"かわ","chant":"さんずい ちょう くちで かわ","r":["氵","丁","口"]},{"k":"過","g":5,"on":"カ","kun":"す(ぎる)","chant":"しんにょう ほね くちで すぎる","r":["辶","冎","口"]},{"k":"快","g":5,"on":"カイ","kun":"こころよ(い)","chant":"りっしんべん こ ひとで こころよい","r":["忄","コ","人"]},{"k":"解","g":5,"on":"カイ・ゲ","kun":"と(く)","chant":"つのに かたなに うしで とく","r":["角","刀","牛"]},{"k":"格","g":5,"on":"カク・コウ","kun":"","chant":"きに ふゆがしら くちで かく","r":["木","夂","口"]},{"k":"確","g":5,"on":"カク","kun":"たし(か)","chant":"いしに わかんむり ふるとりで たしか","r":["石","冖","隹"]},{"k":"額","g":5,"on":"ガク","kun":"ひたい","chant":"うかんむり ふゆがしら くち おおがいで ひたい","r":["宀","夂","口","頁"]},{"k":"刊","g":5,"on":"カン","kun":"","chant":"ほすに りっとうで かん","r":["干","リ"]},{"k":"幹","g":5,"on":"カン","kun":"みき","chant":"じゅう ひ じゅう ひと ほすで みき","r":["十","日","十","人","干"]},{"k":"慣","g":5,"on":"カン","kun":"な(れる)","chant":"りっしんべん つらぬく かいで なれる","r":["忄","毋","貝"]},{"k":"眼","g":5,"on":"ガン・ゲン","kun":"まなこ","chant":"めに こんで がん","r":["目","艮"]},{"k":"基","g":5,"on":"キ","kun":"もと","chant":"その つちで もと","r":["其","土"]},{"k":"紀","g":5,"on":"キ","kun":"","chant":"いとに おのれで き","r":["糸","己"]},{"k":"寄","g":5,"on":"キ","kun":"よ(る)","chant":"うかんむり だい ちょう くちで よる","r":["宀","大","丁","口"]},{"k":"規","g":5,"on":"キ","kun":"","chant":"おっとに みるで き","r":["夫","見"]},{"k":"喜","g":5,"on":"キ","kun":"よろこ(ぶ)","chant":"さむらい くち いち はち くちで よろこぶ","r":["士","口","一","ハ","口"]},{"k":"技","g":5,"on":"ギ","kun":"わざ","chant":"てへんに ささえるで わざ","r":["扌","支"]},{"k":"義","g":5,"on":"ギ","kun":"","chant":"ひつじに われで ぎ","r":["羊","我"]},{"k":"逆","g":5,"on":"ギャク","kun":"さか","chant":"しんにょうに さかさで ぎゃく","r":["辶","屰"]},{"k":"久","g":5,"on":"キュウ","kun":"ひさ(しい)","chant":"ひとが うしろから ささえる かたち ひさしい","r":["久"]},{"k":"旧","g":5,"on":"キュウ","kun":"ふる(い)","chant":"ぼうに ひで きゅう","r":["丨","日"]},{"k":"救","g":5,"on":"キュウ","kun":"すく(う)","chant":"もとめるに ぼくにょうで すくう","r":["求","攵"]},{"k":"居","g":5,"on":"キョ","kun":"い(る)","chant":"やねに ふるいで いる","r":["尸","古"]},{"k":"許","g":5,"on":"キョ","kun":"ゆる(す)","chant":"ごんべんに うまで ゆるす","r":["言","午"]},{"k":"境","g":5,"on":"キョウ・ケイ","kun":"さかい","chant":"つち たつ ひ るで さかい","r":["土","立","日","ル"]},{"k":"均","g":5,"on":"キン","kun":"","chant":"つち く にで ひとしい","r":["土","ク","二"]},{"k":"禁","g":5,"on":"キン","kun":"","chant":"き き しめすで きんじる","r":["木","木","示"]},{"k":"句","g":5,"on":"ク","kun":"","chant":"くに くちで く","r":["ク","口"]},{"k":"型","g":5,"on":"ケイ","kun":"かた","chant":"に の ぼう りっとう つちで かた","r":["二","ノ","丨","リ","土"]},{"k":"経","g":5,"on":"ケイ・キョウ","kun":"へ(る)","chant":"いとに また つちで へる","r":["糸","又","土"]},{"k":"潔","g":5,"on":"ケツ","kun":"いさぎよ(い)","chant":"さんずい ほう かたな いとで いさぎよい","r":["氵","丰","刀","糸"]},{"k":"件","g":5,"on":"ケン","kun":"","chant":"にんべんに うしで けん","r":["イ","牛"]},{"k":"険","g":5,"on":"ケン","kun":"けわ(しい)","chant":"こざと ひと いち くち ひとで けわしい","r":["阝","人","一","口","人"]},{"k":"検","g":5,"on":"ケン","kun":"","chant":"きに ひと いち くち ひとで けん","r":["木","人","一","口","人"]},{"k":"限","g":5,"on":"ゲン","kun":"かぎ(る)","chant":"こざとに こんで かぎる","r":["阝","艮"]},{"k":"現","g":5,"on":"ゲン","kun":"あらわ(れる)","chant":"おうに みるで あらわれる","r":["王","見"]},{"k":"減","g":5,"on":"ゲン","kun":"へ(る)","chant":"さんずい ぼ いち くちで へる","r":["氵","戊","一","口"]},{"k":"故","g":5,"on":"コ","kun":"ゆえ","chant":"ふるいに ぼくにょうで ゆえ","r":["古","攵"]},{"k":"個","g":5,"on":"コ","kun":"","chant":"にんべん かこみ ふるいで こ","r":["イ","囗","古"]},{"k":"護","g":5,"on":"ゴ","kun":"","chant":"ごんべん くさ ふるとり またで まもる","r":["言","艹","隹","又"]},{"k":"効","g":5,"on":"コウ","kun":"き(く)","chant":"まじわるに ちからで きく","r":["交","力"]},{"k":"厚","g":5,"on":"コウ","kun":"あつ(い)","chant":"がんだれ ひ こで あつい","r":["厂","日","子"]},{"k":"耕","g":5,"on":"コウ","kun":"たがや(す)","chant":"すきに いで たがやす","r":["耒","井"]},{"k":"航","g":5,"on":"コウ","kun":"","chant":"ふねに なべぶた つくえで こう","r":["舟","亠","几"]},{"k":"鉱","g":5,"on":"コウ","kun":"","chant":"かねに ひろいで こう","r":["金","広"]},{"k":"構","g":5,"on":"コウ","kun":"かま(える)","chant":"きに い ふたたびで かまえる","r":["木","井","再"]},{"k":"興","g":5,"on":"コウ・キョウ","kun":"おこ(る)","chant":"うす おなじ はちで おこす","r":["臼","同","ハ"]},{"k":"講","g":5,"on":"コウ","kun":"","chant":"ごんべん い ふたたびで こう","r":["言","井","再"]},{"k":"告","g":5,"on":"コク","kun":"つ(げる)","chant":"うしに くちで つげる","r":["牛","口"]},{"k":"混","g":5,"on":"コン","kun":"ま(じる)","chant":"さんずい ひ ならぶで まぜる","r":["氵","日","比"]},{"k":"査","g":5,"on":"サ","kun":"","chant":"きに かつで しらべる","r":["木","且"]},{"k":"再","g":5,"on":"サイ・サ","kun":"","chant":"いち どうがまえ つちで ふたたび","r":["一","冂","土"]},{"k":"災","g":5,"on":"サイ","kun":"わざわ(い)","chant":"まがりがわに ひで わざわい","r":["巛","火"]},{"k":"妻","g":5,"on":"サイ","kun":"つま","chant":"じゅう よ おんなで つま","r":["十","ヨ","女"]},{"k":"採","g":5,"on":"サイ","kun":"と(る)","chant":"てへん つめ きで とる","r":["扌","爫","木"]},{"k":"際","g":5,"on":"サイ","kun":"きわ","chant":"こざとに まつりで きわ","r":["阝","祭"]},{"k":"在","g":5,"on":"ザイ","kun":"あ(る)","chant":"さいに つちで ある","r":["才","土"]},{"k":"財","g":5,"on":"ザイ・サイ","kun":"","chant":"かいに さいで ざい","r":["貝","才"]},{"k":"罪","g":5,"on":"ザイ","kun":"つみ","chant":"あみがしらに ひで つみ","r":["罒","非"]},{"k":"殺","g":5,"on":"サツ","kun":"ころ(す)","chant":"ばつ き ほこづくりで ころす","r":["メ","木","殳"]},{"k":"雑","g":5,"on":"ザツ・ゾウ","kun":"","chant":"きゅう き ふるとりで ざつ","r":["九","木","隹"]},{"k":"酸","g":5,"on":"サン","kun":"す(い)","chant":"とり む る ふゆがしらで さん","r":["酉","ム","ル","夂"]},{"k":"賛","g":5,"on":"サン","kun":"","chant":"おっと おっと かいで さん","r":["夫","夫","貝"]},{"k":"士","g":5,"on":"シ","kun":"","chant":"じゅうに いちで さむらい","r":["十","一"]},{"k":"支","g":5,"on":"シ","kun":"ささ(える)","chant":"じゅうに またで ささえる","r":["十","又"]},{"k":"志","g":5,"on":"シ","kun":"こころざし","chant":"さむらいの こころで こころざし","r":["士","心"]},{"k":"枝","g":5,"on":"シ","kun":"えだ","chant":"きに ささえるで えだ","r":["木","支"]},{"k":"師","g":5,"on":"シ","kun":"","chant":"みずから いち はばで せんせい","r":["自","一","巾"]},{"k":"資","g":5,"on":"シ","kun":"","chant":"にすい あくび かいで し","r":["冫","欠","貝"]},{"k":"飼","g":5,"on":"シ","kun":"か(う)","chant":"しょくへんに つかさで かう","r":["食","司"]},{"k":"史","g":5,"on":"シ","kun":"","chant":"くちに ばつで し","r":["口","メ"]},{"k":"示","g":5,"on":"ジ・シ","kun":"しめ(す)","chant":"に しょうで しめす","r":["二","小"]},{"k":"似","g":5,"on":"ジ","kun":"に(る)","chant":"にんべん れ てん ひとで にる","r":["イ","レ","丶","人"]},{"k":"識","g":5,"on":"シキ","kun":"","chant":"ごんべん おと ほこで しき","r":["言","音","戈"]},{"k":"質","g":5,"on":"シツ・シチ","kun":"たち","chant":"おの おの かいで しつ","r":["斤","斤","貝"]},{"k":"舎","g":5,"on":"シャ","kun":"","chant":"ひと せん くちで しゃ","r":["人","千","口"]},{"k":"謝","g":5,"on":"シャ","kun":"あやま(る)","chant":"ごんべん み すんで あやまる","r":["言","身","寸"]},{"k":"授","g":5,"on":"ジュ","kun":"さず(ける)","chant":"てへん つめ わかんむり またで さずける","r":["扌","爫","冖","又"]},{"k":"修","g":5,"on":"シュウ・シュ","kun":"おさ(める)","chant":"にんべん ぼう ぼくにょう みで おさめる","r":["イ","丨","攵","ミ"]},{"k":"述","g":5,"on":"ジュツ","kun":"の(べる)","chant":"しんにょう き てんで のべる","r":["辶","木","丶"]},{"k":"術","g":5,"on":"ジュツ","kun":"すべ","chant":"ぎょうにんべん き てん ちょくで じゅつ","r":["彳","木","丶","亍"]},{"k":"準","g":5,"on":"ジュン","kun":"","chant":"さんずい ふるとり じゅうで じゅん","r":["氵","隹","十"]},{"k":"序","g":5,"on":"ジョ","kun":"","chant":"まだれ ま いち かぎで じょ","r":["广","マ","一","亅"]},{"k":"招","g":5,"on":"ショウ","kun":"まね(く)","chant":"てへん かたな くちで まねく","r":["扌","刀","口"]},{"k":"証","g":5,"on":"ショウ","kun":"","chant":"ごんべんに ただしいで しょう","r":["言","正"]},{"k":"象","g":5,"on":"ショウ・ゾウ","kun":"","chant":"ぞうの かたち ぞう","r":["象"]},{"k":"賞","g":5,"on":"ショウ","kun":"","chant":"つ わかんむり くち かいで しょう","r":["ツ","冖","口","貝"]},{"k":"条","g":5,"on":"ジョウ","kun":"","chant":"ふゆがしらに きで じょう","r":["夂","木"]},{"k":"状","g":5,"on":"ジョウ","kun":"","chant":"しょうへん いぬで じょう","r":["爿","犬"]},{"k":"常","g":5,"on":"ジョウ","kun":"つね","chant":"しょう どうがまえ くち はばで つね","r":["小","冂","口","巾"]},{"k":"情","g":5,"on":"ジョウ・セイ","kun":"なさ(け)","chant":"りっしんべんに あおで なさけ","r":["忄","青"]},{"k":"織","g":5,"on":"ショク・シキ","kun":"お(る)","chant":"いと おと ほこで おる","r":["糸","音","戈"]},{"k":"職","g":5,"on":"ショク","kun":"","chant":"みみ おと ほこで しょく","r":["耳","音","戈"]},{"k":"制","g":5,"on":"セイ","kun":"","chant":"の いち いち はば りっとうで せい","r":["ノ","一","一","巾","リ"]},{"k":"性","g":5,"on":"セイ・ショウ","kun":"","chant":"りっしんべんに うまれるで せい","r":["忄","生"]},{"k":"政","g":5,"on":"セイ","kun":"まつりごと","chant":"ただしいに ぼくにょうで せい","r":["正","攵"]},{"k":"勢","g":5,"on":"セイ","kun":"いきお(い)","chant":"つち はち つち まる ちからで いきおい","r":["土","ハ","土","丸","力"]},{"k":"精","g":5,"on":"セイ・ショウ","kun":"","chant":"こめに あおで せい","r":["米","青"]},{"k":"製","g":5,"on":"セイ","kun":"","chant":"せいに ころもで せい","r":["制","衣"]},{"k":"税","g":5,"on":"ゼイ","kun":"","chant":"のぎ ちょんちょん くち るで ぜい","r":["禾","ソ","口","ル"]},{"k":"責","g":5,"on":"セキ","kun":"せ(める)","chant":"ほう かいで せめる","r":["丰","貝"]},{"k":"績","g":5,"on":"セキ","kun":"","chant":"いと ほう かいで せき","r":["糸","丰","貝"]},{"k":"接","g":5,"on":"セツ","kun":"つ(ぐ)","chant":"てへん たつ おんなで せっする","r":["扌","立","女"]},{"k":"設","g":5,"on":"セツ","kun":"もう(ける)","chant":"ごんべんに ほこづくりで もうける","r":["言","殳"]},{"k":"絶","g":5,"on":"ゼツ","kun":"た(える)","chant":"いとに いろで たえる","r":["糸","色"]},{"k":"祖","g":5,"on":"ソ","kun":"","chant":"しめすへんに かつで そ","r":["ネ","且"]},{"k":"素","g":5,"on":"ソ・ス","kun":"","chant":"つちの かんむり いとで もと","r":["龶","糸"]},{"k":"総","g":5,"on":"ソウ","kun":"","chant":"いと はち む こころで そう","r":["糸","ハ","ム","心"]},{"k":"造","g":5,"on":"ゾウ","kun":"つく(る)","chant":"しんにょう うし くちで つくる","r":["辶","牛","口"]},{"k":"像","g":5,"on":"ゾウ","kun":"","chant":"にんべんに ぞうで ぞう","r":["イ","象"]},{"k":"増","g":5,"on":"ゾウ","kun":"ま(す)","chant":"つち ちょんちょん た ひで ます","r":["土","ソ","田","日"]},{"k":"則","g":5,"on":"ソク","kun":"","chant":"かいに りっとうで そく","r":["貝","リ"]},{"k":"測","g":5,"on":"ソク","kun":"はか(る)","chant":"さんずい かい りっとうで はかる","r":["氵","貝","リ"]},{"k":"属","g":5,"on":"ゾク","kun":"","chant":"やね の どうがまえ むしで ぞく","r":["尸","ノ","冂","虫"]},{"k":"率","g":5,"on":"リツ・ソツ","kun":"ひき(いる)","chant":"なべぶた よう ちょんちょん ちょんちょん じゅうで りつ","r":["亠","幺","ソ","ソ","十"]},{"k":"損","g":5,"on":"ソン","kun":"そこ(なう)","chant":"てへん くち かいで そん","r":["扌","口","貝"]},{"k":"貸","g":5,"on":"タイ","kun":"か(す)","chant":"にんべん よく かいで かす","r":["イ","弋","貝"]},{"k":"態","g":5,"on":"タイ","kun":"","chant":"む つき さじ さじ こころで たい","r":["ム","月","ヒ","ヒ","心"]},{"k":"団","g":5,"on":"ダン・トン","kun":"","chant":"かこみに すんで だん","r":["囗","寸"]},{"k":"断","g":5,"on":"ダン","kun":"ことわ(る)","chant":"こめに おので たつ","r":["米","斤"]},{"k":"築","g":5,"on":"チク","kun":"きず(く)","chant":"たけ こう ぼん きで きずく","r":["竹","工","凡","木"]},{"k":"貯","g":5,"on":"チョ","kun":"","chant":"かい うかんむり ちょうで ためる","r":["貝","宀","丁"]},{"k":"張","g":5,"on":"チョウ","kun":"は(る)","chant":"ゆみに ながいで はる","r":["弓","長"]},{"k":"提","g":5,"on":"テイ","kun":"さ(げる)","chant":"てへん ひ ひきで ていする","r":["扌","日","疋"]},{"k":"程","g":5,"on":"テイ","kun":"ほど","chant":"のぎ くち おうで ほど","r":["禾","口","王"]},{"k":"停","g":5,"on":"テイ","kun":"","chant":"にんべん なべぶた くち わかんむり ちょうで とまる","r":["イ","亠","口","冖","丁"]},{"k":"適","g":5,"on":"テキ","kun":"","chant":"しんにょうに あきないで てき","r":["辶","商"]},{"k":"統","g":5,"on":"トウ","kun":"す(べる)","chant":"いと なべぶた む るで とう","r":["糸","亠","ム","ル"]},{"k":"堂","g":5,"on":"ドウ","kun":"","chant":"しょう どうがまえ くち つちで どう","r":["小","冂","口","土"]},{"k":"導","g":5,"on":"ドウ","kun":"みちび(く)","chant":"みちに すんで みちびく","r":["道","寸"]},{"k":"銅","g":5,"on":"ドウ","kun":"","chant":"かねに おなじで どう","r":["金","同"]},{"k":"得","g":5,"on":"トク","kun":"え(る)","chant":"ぎょうにんべん ひ いち すんで える","r":["彳","日","一","寸"]},{"k":"毒","g":5,"on":"ドク","kun":"","chant":"つちに ははで どく","r":["土","母"]},{"k":"独","g":5,"on":"ドク","kun":"ひと(り)","chant":"けものへんに むしで どく","r":["犭","虫"]},{"k":"任","g":5,"on":"ニン","kun":"まか(せる)","chant":"にんべんに にんで まかせる","r":["イ","壬"]},{"k":"燃","g":5,"on":"ネン","kun":"も(える)","chant":"ひ にくづき いぬ れっかで もえる","r":["火","にくづき","犬","灬"]},{"k":"能","g":5,"on":"ノウ","kun":"","chant":"む にくづき さじ さじで のう","r":["ム","にくづき","ヒ","ヒ"]},{"k":"破","g":5,"on":"ハ","kun":"やぶ(る)","chant":"いしに かわで やぶる","r":["石","皮"]},{"k":"犯","g":5,"on":"ハン","kun":"おか(す)","chant":"けものへん ふしづので おかす","r":["犭","卩"]},{"k":"判","g":5,"on":"ハン・バン","kun":"","chant":"ちょんちょん に ぼう りっとうで はん","r":["ソ","二","丨","リ"]},{"k":"版","g":5,"on":"ハン","kun":"","chant":"かたに はんで はん","r":["片","反"]},{"k":"比","g":5,"on":"ヒ","kun":"くら(べる)","chant":"さじ さじで くらべる","r":["ヒ","ヒ"]},{"k":"肥","g":5,"on":"ヒ","kun":"こ(える)","chant":"にくづきに ともえで こえる","r":["にくづき","巴"]},{"k":"費","g":5,"on":"ヒ","kun":"つい(やす)","chant":"ゆみ ぼう ぼう かいで ひ","r":["弓","丨","丨","貝"]},{"k":"非","g":5,"on":"ヒ","kun":"","chant":"ぼう さん ぼう さんで ひ","r":["丨","三","丨","三"]},{"k":"備","g":5,"on":"ビ","kun":"そな(える)","chant":"にんべん くさ いち よう の そなえる","r":["イ","艹","一","用","ノ"]},{"k":"評","g":5,"on":"ヒョウ","kun":"","chant":"ごんべん ちょんちょん ほすで ひょう","r":["言","ソ","干"]},{"k":"貧","g":5,"on":"ヒン・ビン","kun":"まず(しい)","chant":"はち かたな かいで ひん","r":["ハ","刀","貝"]},{"k":"布","g":5,"on":"フ","kun":"ぬの","chant":"な はばで ぬの","r":["ナ","巾"]},{"k":"婦","g":5,"on":"フ","kun":"","chant":"おんな よ わかんむり はばで ふ","r":["女","ヨ","冖","巾"]},{"k":"武","g":5,"on":"ブ・ム","kun":"","chant":"いち よく とまるで ぶ","r":["一","弋","止"]},{"k":"復","g":5,"on":"フク","kun":"","chant":"ぎょうにんべん の いち ひ ふゆがしらで ふく","r":["彳","ノ","一","日","夂"]},{"k":"複","g":5,"on":"フク","kun":"","chant":"ころもへん の いち ひ ふゆがしらで ふく","r":["衤","ノ","一","日","夂"]},{"k":"仏","g":5,"on":"ブツ","kun":"ほとけ","chant":"にんべんに むで ほとけ","r":["イ","ム"]},{"k":"粉","g":5,"on":"フン","kun":"こ","chant":"こめ はち かたなで こな","r":["米","ハ","刀"]},{"k":"編","g":5,"on":"ヘン","kun":"あ(む)","chant":"いと と さつで あむ","r":["糸","戸","冊"]},{"k":"弁","g":5,"on":"ベン","kun":"","chant":"むに にじゅうあしで べん","r":["ム","廾"]},{"k":"保","g":5,"on":"ホ","kun":"たも(つ)","chant":"にんべん くち きで たもつ","r":["イ","口","木"]},{"k":"墓","g":5,"on":"ボ","kun":"はか","chant":"くさ ひ だい つちで はか","r":["艹","日","大","土"]},{"k":"報","g":5,"on":"ホウ","kun":"むく(いる)","chant":"さいわい ふしづの またで ほう","r":["幸","卩","又"]},{"k":"豊","g":5,"on":"ホウ","kun":"ゆた(か)","chant":"まがる まめで ゆたか","r":["曲","豆"]},{"k":"防","g":5,"on":"ボウ","kun":"ふせ(ぐ)","chant":"こざとに ほうで ふせぐ","r":["阝","方"]},{"k":"貿","g":5,"on":"ボウ","kun":"","chant":"うに かいで ぼう","r":["卯","貝"]},{"k":"暴","g":5,"on":"ボウ","kun":"あば(れる)","chant":"ひ とも したみずで ぼう","r":["日","共","氺"]},{"k":"務","g":5,"on":"ム","kun":"つと(める)","chant":"ほこ ぼくにょう ちからで つとめる","r":["矛","攵","力"]},{"k":"夢","g":5,"on":"ム","kun":"ゆめ","chant":"くさ あみがしら わかんむり ゆうで ゆめ","r":["艹","罒","冖","夕"]},{"k":"迷","g":5,"on":"メイ","kun":"まよ(う)","chant":"しんにょうに こめで まよう","r":["辶","米"]},{"k":"綿","g":5,"on":"メン","kun":"わた","chant":"いと しろ はばで わた","r":["糸","白","巾"]},{"k":"脈","g":5,"on":"ミャク","kun":"","chant":"ちが ながれる すじ みゃく","r":["脈"]},{"k":"輸","g":5,"on":"ユ","kun":"","chant":"くるま ひと いち つき りっとうで ゆ","r":["車","人","一","月","リ"]},{"k":"余","g":5,"on":"ヨ","kun":"あま(る)","chant":"ひとに しめすで あまる","r":["人","示"]},{"k":"容","g":5,"on":"ヨウ","kun":"","chant":"うかんむりに たにで よう","r":["宀","谷"]},{"k":"略","g":5,"on":"リャク","kun":"","chant":"たに ふゆがしら くちで りゃく","r":["田","夂","口"]},{"k":"留","g":5,"on":"リュウ・ル","kun":"と(める)","chant":"うに たで とめる","r":["卯","田"]},{"k":"領","g":5,"on":"リョウ","kun":"","chant":"ひと いち ま おおがいで りょう","r":["人","一","マ","頁"]},{"k":"歴","g":5,"on":"レキ","kun":"","chant":"がんだれ き き とまるで れき","r":["厂","木","木","止"]},{"k":"異","g":6,"on":"イ","kun":"こと(なる)","chant":"たに ともで こと","r":["田","共"]},{"k":"遺","g":6,"on":"イ・ユイ","kun":"","chant":"しんにょう なか いち かいで のこす","r":["辶","中","一","貝"]},{"k":"胃","g":6,"on":"イ","kun":"","chant":"たに にくづきで い","r":["田","にくづき"]},{"k":"域","g":6,"on":"イキ","kun":"","chant":"つち ほこ くち いちで いき","r":["土","戈","口","一"]},{"k":"宇","g":6,"on":"ウ","kun":"","chant":"うかんむり に かぎで う","r":["宀","二","亅"]},{"k":"映","g":6,"on":"エイ","kun":"うつ(る)","chant":"ひに まんなかで うつる","r":["日","央"]},{"k":"延","g":6,"on":"エン","kun":"の(びる)","chant":"の とまる えんにょうで のびる","r":["ノ","止","廴"]},{"k":"沿","g":6,"on":"エン","kun":"そ(う)","chant":"さんずい はち くちで そう","r":["氵","ハ","口"]},{"k":"恩","g":6,"on":"オン","kun":"","chant":"かこみ だい こころで おん","r":["囗","大","心"]},{"k":"我","g":6,"on":"ガ","kun":"われ","chant":"ほこを もつ われ","r":["我"]},{"k":"灰","g":6,"on":"カイ","kun":"はい","chant":"がんだれに ひで はい","r":["厂","火"]},{"k":"拡","g":6,"on":"カク","kun":"","chant":"てへんに ひろいで かく","r":["扌","広"]},{"k":"革","g":6,"on":"カク","kun":"かわ","chant":"にじゅう くち じゅうで かわ","r":["廿","口","十"]},{"k":"閣","g":6,"on":"カク","kun":"","chant":"もん ふゆがしら くちで かく","r":["門","夂","口"]},{"k":"割","g":6,"on":"カツ","kun":"わ(る)","chant":"うかんむり ほう くち りっとうで わる","r":["宀","丰","口","リ"]},{"k":"株","g":6,"on":"","kun":"かぶ","chant":"き いち の きで かぶ","r":["木","一","ノ","木"]},{"k":"干","g":6,"on":"カン","kun":"ほ(す)","chant":"に ぼうで ほす","r":["二","丨"]},{"k":"巻","g":6,"on":"カン","kun":"ま(く)","chant":"ちょんちょん に む おのれで まく","r":["ソ","二","ム","己"]},{"k":"看","g":6,"on":"カン","kun":"","chant":"てに めで みる","r":["手","目"]},{"k":"簡","g":6,"on":"カン","kun":"","chant":"たけ もん ひで かん","r":["竹","門","日"]},{"k":"危","g":6,"on":"キ","kun":"あぶ(ない)","chant":"く がんだれ ふしづので あぶない","r":["ク","厂","卩"]},{"k":"机","g":6,"on":"キ","kun":"つくえ","chant":"きに つくえで つくえ","r":["木","几"]},{"k":"揮","g":6,"on":"キ","kun":"","chant":"てへん わかんむり くるまで き","r":["扌","冖","車"]},{"k":"貴","g":6,"on":"キ","kun":"とうと(い)","chant":"なか いち かいで とうとい","r":["中","一","貝"]},{"k":"疑","g":6,"on":"ギ","kun":"うたが(う)","chant":"さじ や の ひきで うたがう","r":["ヒ","矢","ノ","疋"]},{"k":"吸","g":6,"on":"キュウ","kun":"す(う)","chant":"くちに およぶで すう","r":["口","及"]},{"k":"供","g":6,"on":"キョウ・ク","kun":"とも","chant":"にんべんに ともで そなえる","r":["イ","共"]},{"k":"胸","g":6,"on":"キョウ","kun":"むね","chant":"にくづき く うけばこ ばつで むね","r":["にくづき","ク","凵","メ"]},{"k":"郷","g":6,"on":"キョウ・ゴウ","kun":"","chant":"よう きゅう おおざとで さと","r":["幺","皀","阝"]},{"k":"勤","g":6,"on":"キン・ゴン","kun":"つと(める)","chant":"くさ くち おっと ちからで つとめる","r":["艹","口","夫","力"]},{"k":"筋","g":6,"on":"キン","kun":"すじ","chant":"たけ にくづき ちからで すじ","r":["竹","にくづき","力"]},{"k":"系","g":6,"on":"ケイ","kun":"","chant":"の いとで けい","r":["ノ","糸"]},{"k":"敬","g":6,"on":"ケイ","kun":"うやま(う)","chant":"くさ く くち ぼくにょうで うやまう","r":["艹","ク","口","攵"]},{"k":"警","g":6,"on":"ケイ","kun":"","chant":"くさ く くち ぼくにょう ごんで いましめる","r":["艹","ク","口","攵","言"]},{"k":"劇","g":6,"on":"ゲキ","kun":"","chant":"とらかんむり ぶた りっとうで げき","r":["虍","豕","リ"]},{"k":"激","g":6,"on":"ゲキ","kun":"はげ(しい)","chant":"さんずい しろ ほう ぼくにょうで はげしい","r":["氵","白","方","攵"]},{"k":"穴","g":6,"on":"ケツ","kun":"あな","chant":"うかんむりに はちで あな","r":["宀","ハ"]},{"k":"絹","g":6,"on":"ケン","kun":"きぬ","chant":"いと くち つきで きぬ","r":["糸","口","月"]},{"k":"権","g":6,"on":"ケン・ゴン","kun":"","chant":"きに また ふるとりで けん","r":["木","又","隹"]},{"k":"憲","g":6,"on":"ケン","kun":"","chant":"うかんむり ほう あみがしら こころで けん","r":["宀","丰","罒","心"]},{"k":"券","g":6,"on":"ケン","kun":"","chant":"ちょんちょん に ぼう かたなで けん","r":["ソ","二","丨","刀"]},{"k":"源","g":6,"on":"ゲン","kun":"みなもと","chant":"さんずい がんだれ しろ しょうで みなもと","r":["氵","厂","白","小"]},{"k":"厳","g":6,"on":"ゲン","kun":"おごそ(か)","chant":"つ がんだれ く みみ ぼくにょうで きびしい","r":["ツ","厂","ク","耳","攵"]},{"k":"己","g":6,"on":"コ・キ","kun":"おのれ","chant":"へびの かたち おのれ","r":["己"]},{"k":"呼","g":6,"on":"コ","kun":"よ(ぶ)","chant":"くちに こで よぶ","r":["口","乎"]},{"k":"誤","g":6,"on":"ゴ","kun":"あやま(る)","chant":"ごんべん くち てんで あやまり","r":["言","口","天"]},{"k":"后","g":6,"on":"コウ","kun":"きさき","chant":"がんだれ いち くちで きさき","r":["厂","一","口"]},{"k":"孝","g":6,"on":"コウ","kun":"","chant":"おいかんむりに こで こう","r":["耂","子"]},{"k":"皇","g":6,"on":"コウ・オウ","kun":"","chant":"しろに おうで こう","r":["白","王"]},{"k":"紅","g":6,"on":"コウ","kun":"べに","chant":"いとに こうで べに","r":["糸","工"]},{"k":"降","g":6,"on":"コウ","kun":"お(りる)","chant":"こざと ふゆがしら ほうで おりる","r":["阝","夂","丰"]},{"k":"鋼","g":6,"on":"コウ","kun":"はがね","chant":"かねに おかで はがね","r":["金","岡"]},{"k":"刻","g":6,"on":"コク","kun":"きざ(む)","chant":"いに りっとうで きざむ","r":["亥","リ"]},{"k":"穀","g":6,"on":"コク","kun":"","chant":"さむらい わかんむり のぎ ほこづくりで こく","r":["士","冖","禾","殳"]},{"k":"骨","g":6,"on":"コツ","kun":"ほね","chant":"ほねに にくづきで ほね","r":["冎","にくづき"]},{"k":"困","g":6,"on":"コン","kun":"こま(る)","chant":"かこみに きで こまる","r":["囗","木"]},{"k":"砂","g":6,"on":"サ・シャ","kun":"すな","chant":"いしに すくないで すな","r":["石","少"]},{"k":"座","g":6,"on":"ザ","kun":"すわ(る)","chant":"まだれ ひと ひと つちで すわる","r":["广","人","人","土"]},{"k":"済","g":6,"on":"サイ","kun":"す(む)","chant":"さんずいに そろうで すむ","r":["氵","斉"]},{"k":"裁","g":6,"on":"サイ","kun":"さば(く)","chant":"じゅう ほこ ころもで さばく","r":["十","戈","衣"]},{"k":"策","g":6,"on":"サク","kun":"","chant":"たけ き どうがまえで さく","r":["竹","木","冂"]},{"k":"冊","g":6,"on":"サツ・サク","kun":"","chant":"ほんを ならべた かたち さつ","r":["冊"]},{"k":"蚕","g":6,"on":"サン","kun":"かいこ","chant":"てんに むしで かいこ","r":["天","虫"]},{"k":"至","g":6,"on":"シ","kun":"いた(る)","chant":"いち む つちで いたる","r":["一","ム","土"]},{"k":"私","g":6,"on":"シ","kun":"わたし","chant":"のぎに むで わたし","r":["禾","ム"]},{"k":"姿","g":6,"on":"シ","kun":"すがた","chant":"にすい あくび おんなで すがた","r":["冫","欠","女"]},{"k":"視","g":6,"on":"シ","kun":"","chant":"しめすへんに みるで し","r":["ネ","見"]},{"k":"詞","g":6,"on":"シ","kun":"","chant":"ごんべんに つかさで し","r":["言","司"]},{"k":"誌","g":6,"on":"シ","kun":"","chant":"ごんべん さむらい こころで し","r":["言","士","心"]},{"k":"磁","g":6,"on":"ジ","kun":"","chant":"いし くさ よう ようで じ","r":["石","艹","幺","幺"]},{"k":"射","g":6,"on":"シャ","kun":"い(る)","chant":"みに すんで しゃ","r":["身","寸"]},{"k":"捨","g":6,"on":"シャ","kun":"す(てる)","chant":"てへん ひと せん くちで すてる","r":["扌","人","千","口"]},{"k":"尺","g":6,"on":"シャク","kun":"","chant":"やねに てんで しゃく","r":["尸","丶"]},{"k":"若","g":6,"on":"ジャク・ニャク","kun":"わか(い)","chant":"くさかんむりに みぎで わかい","r":["艹","右"]},{"k":"樹","g":6,"on":"ジュ","kun":"き","chant":"き さむらい くち いち はち すんで じゅ","r":["木","士","口","一","ハ","寸"]},{"k":"収","g":6,"on":"シュウ","kun":"おさ(める)","chant":"からまる またで おさめる","r":["丩","又"]},{"k":"宗","g":6,"on":"シュウ・ソウ","kun":"","chant":"うかんむりに しめすで しゅう","r":["宀","示"]},{"k":"就","g":6,"on":"シュウ・ジュ","kun":"つ(く)","chant":"きょう いち きゅう てんで つく","r":["京","一","九","丶"]},{"k":"衆","g":6,"on":"シュウ・シュ","kun":"","chant":"ち の いち ひと ひとで しゅう","r":["血","ノ","一","人","人"]},{"k":"従","g":6,"on":"ジュウ・ショウ・ジュ","kun":"したが(う)","chant":"ぎょうにんべん ひと ひと とまるで したがう","r":["彳","人","人","止"]},{"k":"縦","g":6,"on":"ジュウ","kun":"たて","chant":"いとに したがうで たて","r":["糸","従"]},{"k":"縮","g":6,"on":"シュク","kun":"ちぢ(む)","chant":"いと うかんむり にんべん ひゃくで ちぢむ","r":["糸","宀","イ","百"]},{"k":"熟","g":6,"on":"ジュク","kun":"う(れる)","chant":"なべぶた くち りょう まる れっかで うれる","r":["亠","口","了","丸","灬"]},{"k":"純","g":6,"on":"ジュン","kun":"","chant":"いとに たむろで じゅん","r":["糸","屯"]},{"k":"処","g":6,"on":"ショ","kun":"","chant":"ふゆがしら つくえで ところ","r":["夂","几"]},{"k":"署","g":6,"on":"ショ","kun":"","chant":"あみがしら おいかんむり ひで しょ","r":["罒","耂","日"]},{"k":"諸","g":6,"on":"ショ","kun":"もろ","chant":"ごんべん おいかんむり ひで しょ","r":["言","耂","日"]},{"k":"除","g":6,"on":"ジョ・ジ","kun":"のぞ(く)","chant":"こざと ひと しめすで のぞく","r":["阝","人","示"]},{"k":"承","g":6,"on":"ショウ","kun":"うけたまわ(る)","chant":"てを うけて うけたまわる","r":["承"]},{"k":"将","g":6,"on":"ショウ","kun":"","chant":"しょうへん ゆう すんで しょう","r":["爿","夕","寸"]},{"k":"傷","g":6,"on":"ショウ","kun":"きず","chant":"にんべん の いち ひ いち なかれで きず","r":["イ","ノ","一","日","一","勿"]},{"k":"障","g":6,"on":"ショウ","kun":"さわ(る)","chant":"こざと たつ はやいで しょう","r":["阝","立","早"]},{"k":"蒸","g":6,"on":"ジョウ","kun":"む(す)","chant":"くさ たすける れっかで むす","r":["艹","丞","灬"]},{"k":"針","g":6,"on":"シン","kun":"はり","chant":"かねに じゅうで はり","r":["金","十"]},{"k":"仁","g":6,"on":"ジン","kun":"","chant":"にんべんに にで じん","r":["イ","二"]},{"k":"垂","g":6,"on":"スイ","kun":"た(れる)","chant":"たれさがる かたち たれる","r":["垂"]},{"k":"推","g":6,"on":"スイ","kun":"お(す)","chant":"てへんに ふるとりで おす","r":["扌","隹"]},{"k":"寸","g":6,"on":"スン","kun":"","chant":"いち かぎ てんで すん","r":["一","亅","丶"]},{"k":"盛","g":6,"on":"セイ・ジョウ","kun":"も(る)","chant":"なるに さらで さかん","r":["成","皿"]},{"k":"聖","g":6,"on":"セイ","kun":"","chant":"みみ くち おうで せい","r":["耳","口","王"]},{"k":"誠","g":6,"on":"セイ","kun":"まこと","chant":"ごんべんに なるで まこと","r":["言","成"]},{"k":"舌","g":6,"on":"ゼツ","kun":"した","chant":"せんに くちで した","r":["千","口"]},{"k":"宣","g":6,"on":"セン","kun":"のたま(う)","chant":"うかんむり に ひで せん","r":["宀","二","日"]},{"k":"専","g":6,"on":"セン","kun":"もっぱ(ら)","chant":"くるまに すんで もっぱら","r":["車","寸"]},{"k":"泉","g":6,"on":"セン","kun":"いずみ","chant":"しろに みずで いずみ","r":["白","水"]},{"k":"洗","g":6,"on":"セン","kun":"あら(う)","chant":"さんずいに さきで あらう","r":["氵","先"]},{"k":"染","g":6,"on":"セン","kun":"そ(める)","chant":"さんずい きゅう きで そめる","r":["氵","九","木"]},{"k":"善","g":6,"on":"ゼン","kun":"よ(い)","chant":"ひつじに ごんで よい","r":["羊","言"]},{"k":"銭","g":6,"on":"セン","kun":"ぜに","chant":"かね に ほこで ぜに","r":["金","二","戈"]},{"k":"奏","g":6,"on":"ソウ","kun":"かな(でる)","chant":"さん ひと てんで かなでる","r":["三","人","天"]},{"k":"窓","g":6,"on":"ソウ","kun":"まど","chant":"あな む こころで まど","r":["穴","ム","心"]},{"k":"創","g":6,"on":"ソウ","kun":"つく(る)","chant":"くらに りっとうで はじめる","r":["倉","リ"]},{"k":"装","g":6,"on":"ソウ・ショウ","kun":"よそお(う)","chant":"しょうへん さむらい ころもで よそおう","r":["丬","士","衣"]},{"k":"層","g":6,"on":"ソウ","kun":"","chant":"やね ちょんちょん た ひで そう","r":["尸","ソ","田","日"]},{"k":"操","g":6,"on":"ソウ","kun":"みさお","chant":"てへん しなに きで みさお","r":["扌","品","木"]},{"k":"蔵","g":6,"on":"ゾウ","kun":"くら","chant":"くさ しょうへん ほこ しんで くら","r":["艹","丬","戈","臣"]},{"k":"臓","g":6,"on":"ゾウ","kun":"","chant":"にくづきに くらで ぞう","r":["にくづき","蔵"]},{"k":"存","g":6,"on":"ソン・ゾン","kun":"","chant":"さいに こで ぞん","r":["才","子"]},{"k":"尊","g":6,"on":"ソン","kun":"とうと(い)","chant":"ちょんちょん とり すんで とうとい","r":["ソ","酉","寸"]},{"k":"退","g":6,"on":"タイ","kun":"しりぞ(く)","chant":"しんにょうに こんで しりぞく","r":["辶","艮"]},{"k":"宅","g":6,"on":"タク","kun":"","chant":"うかんむり の いち おつで たく","r":["宀","ノ","一","乚"]},{"k":"担","g":6,"on":"タン","kun":"かつ(ぐ)","chant":"てへん ひ いちで になう","r":["扌","日","一"]},{"k":"探","g":6,"on":"タン","kun":"さが(す)","chant":"てへん わかんむり いち の きで さぐる","r":["扌","冖","一","ノ","木"]},{"k":"誕","g":6,"on":"タン","kun":"","chant":"ごんべん の とまる えんにょうで たん","r":["言","ノ","止","廴"]},{"k":"段","g":6,"on":"ダン","kun":"","chant":"の に おつ の ほこづくりで だん","r":["ノ","二","乚","ノ","殳"]},{"k":"暖","g":6,"on":"ダン","kun":"あたた(か)","chant":"ひ つめ いち ともで あたたかい","r":["日","爫","一","友"]},{"k":"値","g":6,"on":"チ","kun":"ね","chant":"にんべんに ただしいで ね","r":["イ","直"]},{"k":"宙","g":6,"on":"チュウ","kun":"","chant":"うかんむりに ゆうで ちゅう","r":["宀","由"]},{"k":"忠","g":6,"on":"チュウ","kun":"","chant":"なかに こころで ちゅう","r":["中","心"]},{"k":"著","g":6,"on":"チョ","kun":"いちじる(しい)","chant":"くさ おいかんむり ひで あらわす","r":["艹","耂","日"]},{"k":"庁","g":6,"on":"チョウ","kun":"","chant":"まだれに ちょうで ちょう","r":["广","丁"]},{"k":"腸","g":6,"on":"チョウ","kun":"はらわた","chant":"にくづき ひ いち なかれで ちょう","r":["にくづき","日","一","勿"]},{"k":"頂","g":6,"on":"チョウ","kun":"いただ(く)","chant":"ちょうに おおがいで いただき","r":["丁","頁"]},{"k":"潮","g":6,"on":"チョウ","kun":"しお","chant":"さんずいに あさで しお","r":["氵","朝"]},{"k":"賃","g":6,"on":"チン","kun":"","chant":"にんべん にん かいで ちん","r":["イ","壬","貝"]},{"k":"痛","g":6,"on":"ツウ","kun":"いた(い)","chant":"やまいだれ ま ようで いたい","r":["疒","マ","用"]},{"k":"敵","g":6,"on":"テキ","kun":"かたき","chant":"あきないに ぼくにょうで てき","r":["商","攵"]},{"k":"展","g":6,"on":"テン","kun":"","chant":"やね いち ころもで てん","r":["尸","一","衣"]},{"k":"討","g":6,"on":"トウ","kun":"う(つ)","chant":"ごんべんに すんで うつ","r":["言","寸"]},{"k":"党","g":6,"on":"トウ","kun":"","chant":"しょう わかんむり あにで とう","r":["小","冖","兄"]},{"k":"糖","g":6,"on":"トウ","kun":"","chant":"こめ まだれ よ ぼう くちで とう","r":["米","广","ヨ","丨","口"]},{"k":"届","g":6,"on":"","kun":"とど(く)","chant":"やねに ゆうで とどける","r":["尸","由"]},{"k":"難","g":6,"on":"ナン","kun":"かた(い)","chant":"くさ くち おっと ふるとりで むずかしい","r":["艹","口","夫","隹"]},{"k":"乳","g":6,"on":"ニュウ","kun":"ちち","chant":"つめ こ おつで ちち","r":["爫","子","乚"]},{"k":"認","g":6,"on":"ニン","kun":"みと(める)","chant":"ごんべん かたな てん こころで みとめる","r":["言","刀","丶","心"]},{"k":"納","g":6,"on":"ノウ・ナッ・トウ","kun":"おさ(める)","chant":"いと どうがまえ ひとで おさめる","r":["糸","冂","人"]},{"k":"脳","g":6,"on":"ノウ","kun":"","chant":"にくづき まがりがわ きょうで のう","r":["にくづき","巛","凶"]},{"k":"派","g":6,"on":"ハ","kun":"","chant":"みずが わかれて ながれる は","r":["派"]},{"k":"拝","g":6,"on":"ハイ","kun":"おが(む)","chant":"てへんに てで おがむ","r":["扌","手"]},{"k":"背","g":6,"on":"ハイ","kun":"せ","chant":"きたに にくづきで せ","r":["北","にくづき"]},{"k":"肺","g":6,"on":"ハイ","kun":"","chant":"にくづき なべぶた はばで はい","r":["にくづき","亠","巾"]},{"k":"俳","g":6,"on":"ハイ","kun":"","chant":"にんべんに ひで はい","r":["イ","非"]},{"k":"班","g":6,"on":"ハン","kun":"","chant":"おう りっとう おうで はん","r":["王","リ","王"]},{"k":"晩","g":6,"on":"バン","kun":"","chant":"ひ く ひ るで ばん","r":["日","ク","日","ル"]},{"k":"否","g":6,"on":"ヒ","kun":"いな","chant":"ふに くちで ひ","r":["不","口"]},{"k":"批","g":6,"on":"ヒ","kun":"","chant":"てへん さじ さじで ひ","r":["扌","ヒ","ヒ"]},{"k":"秘","g":6,"on":"ヒ","kun":"ひ(める)","chant":"のぎに かならずで ひ","r":["禾","必"]},{"k":"俵","g":6,"on":"ヒョウ","kun":"たわら","chant":"にんべんに おもてで たわら","r":["イ","表"]},{"k":"腹","g":6,"on":"フク","kun":"はら","chant":"にくづき の いち ひ ふゆがしらで はら","r":["にくづき","ノ","一","日","夂"]},{"k":"奮","g":6,"on":"フン","kun":"ふる(う)","chant":"だい ふるとり たで ふるう","r":["大","隹","田"]},{"k":"並","g":6,"on":"ヘイ","kun":"なみ","chant":"ふたつ ならんだ かたち ならぶ","r":["並"]},{"k":"陛","g":6,"on":"ヘイ","kun":"","chant":"こざと ならぶ つちで へい","r":["阝","比","土"]},{"k":"閉","g":6,"on":"ヘイ","kun":"と(じる)","chant":"もんに さいで とじる","r":["門","才"]},{"k":"片","g":6,"on":"ヘン","kun":"かた","chant":"きを たてに わった かたほう かた","r":["片"]},{"k":"補","g":6,"on":"ホ","kun":"おぎな(う)","chant":"ころもへんに ほで おぎなう","r":["衤","甫"]},{"k":"暮","g":6,"on":"ボ","kun":"く(れる)","chant":"くさ ひ だい ひで くれる","r":["艹","日","大","日"]},{"k":"宝","g":6,"on":"ホウ","kun":"たから","chant":"うかんむりに たまで たから","r":["宀","玉"]},{"k":"訪","g":6,"on":"ホウ","kun":"おとず(れる)","chant":"ごんべんに ほうで おとずれる","r":["言","方"]},{"k":"亡","g":6,"on":"ボウ・モウ","kun":"な(く)","chant":"なべぶたに おつで ぼう","r":["亠","乚"]},{"k":"忘","g":6,"on":"ボウ","kun":"わす(れる)","chant":"なきに こころで わすれる","r":["亡","心"]},{"k":"棒","g":6,"on":"ボウ","kun":"","chant":"き さん ひと にじゅうあしで ぼう","r":["木","三","人","廾"]},{"k":"枚","g":6,"on":"マイ","kun":"","chant":"きに ぼくにょうで まい","r":["木","攵"]},{"k":"幕","g":6,"on":"マク・バク","kun":"","chant":"くさ ひ だい はばで まく","r":["艹","日","大","巾"]},{"k":"密","g":6,"on":"ミツ","kun":"","chant":"うかんむり かならず やまで みつ","r":["宀","必","山"]},{"k":"盟","g":6,"on":"メイ","kun":"","chant":"ひ つき さらで めい","r":["日","月","皿"]},{"k":"模","g":6,"on":"モ・ボ","kun":"","chant":"き くさ ひ だいで も","r":["木","艹","日","大"]},{"k":"訳","g":6,"on":"ヤク","kun":"わけ","chant":"ごんべんに しゃくで やく","r":["言","尺"]},{"k":"郵","g":6,"on":"ユウ","kun":"","chant":"たれるに おおざとで ゆう","r":["垂","阝"]},{"k":"優","g":6,"on":"ユウ","kun":"やさ(しい)","chant":"にんべん おおがい こころ ふゆがしらで すぐれる","r":["イ","頁","心","夂"]},{"k":"預","g":6,"on":"ヨ","kun":"あず(ける)","chant":"ま いち かぎ おおがいで あずける","r":["マ","一","亅","頁"]},{"k":"幼","g":6,"on":"ヨウ","kun":"おさな(い)","chant":"ように ちからで おさない","r":["幺","力"]},{"k":"欲","g":6,"on":"ヨク","kun":"ほっ(する)","chant":"たにに あくびで ほっする","r":["谷","欠"]},{"k":"翌","g":6,"on":"ヨク","kun":"","chant":"はねに たつで よく","r":["羽","立"]},{"k":"乱","g":6,"on":"ラン","kun":"みだ(れる)","chant":"したに おつで みだれる","r":["舌","乚"]},{"k":"卵","g":6,"on":"ラン","kun":"たまご","chant":"の ふしづの てん てん ふしづので たまご","r":["ノ","卩","丶","丶","卩"]},{"k":"覧","g":6,"on":"ラン","kun":"","chant":"しん く いち みるで らん","r":["臣","ク","一","見"]},{"k":"裏","g":6,"on":"リ","kun":"うら","chant":"ころもの なかに さとで うら","r":["衣","里"]},{"k":"律","g":6,"on":"リツ・リチ","kun":"","chant":"ぎょうにんべんに いつで りつ","r":["彳","聿"]},{"k":"臨","g":6,"on":"リン","kun":"のぞ(む)","chant":"しん ひと しなで のぞむ","r":["臣","人","品"]},{"k":"朗","g":6,"on":"ロウ","kun":"ほが(らか)","chant":"こんに つきで ほがらか","r":["艮","月"]},{"k":"論","g":6,"on":"ロン","kun":"","chant":"ごんべん ひと いち さつで ろん","r":["言","人","一","冊"]}];
+const PART_NAMES = {"一":"いち","二":"に","三":"さん","四":"よん","五":"ご","六":"ろく","七":"なな","八":"はち","九":"きゅう","十":"じゅう","丨":"たてぼう","丶":"てん","ノ":"の","乚":"おつ・まがり","亅":"はねぼう","レ":"れ","フ":"ふ","マ":"ま","ユ":"ゆ","ヨ":"よ","ク":"く","ケ":"け","コ":"こ","ソ":"ちょんちょん","ツ":"つ","ト":"と","ナ":"な","ハ":"はち・ハ","ヒ":"さじ・ヒ","ム":"む","メ":"ばつ・メ","ラ":"ら","リ":"りっとう・リ","ル":"ひとあし・ル","ロ":"ろ","ワ":"わ","ン":"ん","イ":"にんべん","亻":"にんべん","口":"くち","木":"き","日":"ひ・にち","人":"ひと","土":"つち","氵":"さんずい","糸":"いと","言":"ごんべん","宀":"うかんむり","艹":"くさかんむり","貝":"かい","心":"こころ","冖":"わかんむり","辶":"しんにょう","力":"ちから","冂":"どうがまえ","田":"た・たんぼ","扌":"てへん","亠":"なべぶた","夂":"ふゆがしら","月":"つき","又":"また","大":"だい","攵":"ぼくにょう","阝":"こざと・おおざと","女":"おんな","寸":"すん","禾":"のぎへん","立":"たつ","厂":"がんだれ","巾":"はば","彳":"ぎょうにんべん","にくづき":"にくづき","目":"め","囗":"くにがまえ","小":"しょう","白":"しろ","广":"まだれ","竹":"たけかんむり","刀":"かたな","王":"おう","丁":"ちょう","夕":"ゆう","灬":"れっか","隹":"ふるとり","戈":"ほこ","子":"こ","山":"やま","幺":"いとがしら","頁":"おおがい","羊":"ひつじ","止":"とめる","火":"ひ","米":"こめ","士":"さむらい","車":"くるま","夫":"おっと","工":"こう","弓":"ゆみ","門":"もんがまえ","己":"おのれ","廿":"にじゅう","冫":"にすい","尸":"しかばね","金":"かね","卩":"ふしづくり","衣":"ころも","牛":"うし","斤":"おの","示":"しめす","爫":"つめかんむり","方":"ほう","丰":"ほう","耳":"みみ","水":"みず","虫":"むし","自":"みずから","欠":"あくび","耂":"おいかんむり","由":"ゆう","里":"さと","矢":"や","ネ":"しめすへん","見":"みる","皿":"さら","艮":"こん","反":"はん","石":"いし","才":"さい","寺":"てら","罒":"あみがしら","音":"おと","古":"ふるい","殳":"ほこづくり","勿":"なかれ","廾":"にじゅうあし","聿":"ふでづくり","西":"にし","青":"あお","食":"しょく","干":"ほす","共":"とも","弋":"よく","廴":"えんにょう","中":"なか","雨":"あめ","丷":"はちがしら","手":"て","凵":"うけばこ","川":"かわ","羽":"はね","戸":"と","亍":"ちょく","氏":"うじ","且":"かつ","用":"よう","合":"あう","豆":"まめ","几":"つくえ","少":"すくない","曲":"まがる","酉":"とり","主":"ぬし","疋":"ひき","犬":"いぬ","兄":"あに","成":"なる","臣":"しん","冊":"さつ","千":"せん","井":"い","忄":"りっしんべん","早":"はやい","可":"か","豕":"ぶた","舌":"した","ミ":"さんづくり","生":"いきる","也":"なり","尺":"しゃく","長":"ながい","馬":"うま","母":"はは","丬":"しょうへん","比":"くらべる","官":"かん","其":"その","求":"もとめる","直":"なおす","身":"み","正":"ただしい","壬":"にん","重":"おもい","皮":"かわ","非":"ひ","支":"ささえる","我":"われ","衤":"ころもへん","丸":"まる","谷":"たに","氺":"したみず","天":"てん","气":"きがまえ","穴":"あな","交":"まじわる","入":"いる","斗":"とます","毎":"まい","角":"つの","丂":"こう","玉":"たま","乍":"たちまち","巴":"ともえ","舟":"ふね","鳥":"とり","占":"うらない","匚":"はこがまえ","元":"もと","戊":"ぼ","走":"はしる","及":"およぶ","夭":"よう","尹":"いん","幸":"さいわい","巳":"へび","与":"あたえる","百":"ひゃく","者":"もの","申":"もうす","世":"よ","束":"たば","癶":"はつがしら","表":"おもて","疒":"やまいだれ","央":"まんなか","友":"とも","臼":"うす","了":"りょう","京":"きょう","祭":"まつり","皀":"きゅう","甫":"ほ","亡":"ぼう","冎":"ほね","広":"ひろい","再":"ふたたび","同":"おなじ","巛":"まがりがわ","司":"つかさ","象":"ぞう","爿":"しょうへん","商":"あきない","犭":"けものへん","片":"かた","卯":"う","垂":"たれる","品":"しな","必":"かならず","化":"ばける","年":"とし","云":"うん","会":"あう","彦":"ひこ","孝":"こう","开":"ひらく","市":"いち","至":"いたる","周":"まわり","易":"やさしい","良":"よい","図":"ず","声":"こえ","本":"ほん","首":"くび","売":"うる","麦":"むぎ","釆":"のごめ","未":"み","毛":"け","予":"よ","亜":"あ","黄":"きいろ","業":"わざ","州":"しゅう","冬":"ふゆ","乗":"のる","具":"ぐ","文":"ぶん","失":"うしなう","辰":"たつ","面":"めん","楽":"たのしい","彔":"ろく","柬":"かん","足":"あし","爪":"つめ","果":"はたす","牙":"きば","魚":"さかな","君":"きみ","左":"ひだり","鹿":"しか","兆":"ちょう","万":"まん","今":"いま","飛":"とぶ","去":"さる","両":"りょう","民":"たみ","無":"む","辛":"からい","多":"おおい","韋":"なめしがわ","夜":"よる","毋":"つらぬく","屰":"さかさ","久":"ひさしい","午":"うま","耒":"すき","制":"せい","色":"いろ","龶":"つちかんむり","凡":"ぼん","道":"みち","矛":"ほこ","脈":"みゃく","虍":"とらかんむり","乎":"こ","岡":"おか","亥":"い","斉":"そろう","右":"みぎ","丩":"からまる","血":"ち","従":"したがう","屯":"たむろ","承":"うける","丞":"たすける","先":"さき","倉":"くら","蔵":"くら","朝":"あさ","凶":"きょう","派":"は","北":"きた","不":"ふ","並":"ならぶ","?":"なんでも"};
+
+const $ = s => document.querySelector(s);
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let settings = LS.get('kcg_settings_dx', { sound: true, voice: true, bgm: false });
+let best = LS.get('kcg_best', {});
+let bestTime = LS.get('kcg_best_time', {});
+let bestTurn = LS.get('kcg_best_turn', {});
+let collection = new Set(LS.get('kcg_collection', []));
+let cpuWins = LS.get('kcg_cpuwins', { win: 0, lose: 0 });
+
+// やまふだの まいすう（パーツ＋万能4まい）。大きいほど「つくれる字」が ふえる。おなじパーツが なんまい でても OK
+let HAND_SIZE = 7; // 手札のまいすう
+const DECK_CUT = { 1: 100, 2: 140, 3: 170, 4: 200, 5: 230, 6: 260 };
+// レアリティは「えらんだ学年のパーツ全体」の中での相対順位で決める（★★★=めずらしい上位25%、★★=次の25%）
+let RAR = {};
+function computeRarity(freq) {
+  const gf = {};
+  for (const k of KANJI) for (const p of k.r) gf[p] = (gf[p] || 0) + 1;
+  const parts = Object.keys(freq).sort((a, b) =>
+    (freq[a] - freq[b]) || ((gf[a] || 0) - (gf[b] || 0)) || a.localeCompare(b));
+  const n = parts.length, out = {};
+  parts.forEach((p, i) => { const r = i / n; out[p] = r < 0.25 ? 3 : r < 0.5 ? 2 : 1; });
+  return out;
+}
+const rarityOf = p => RAR[p] || 1;
+const toHira = str => (str || '').replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function counter(arr) { const c = {}; for (const x of arr) c[x] = (c[x] || 0) + 1; return c; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ナビキャラ（漢字クラフトのサイトと同じ6人から、開くたびランダムで1人） */
+const NAVI_CHARS = [
+  { id: 'riku', name: 'りく' }, { id: 'sora', name: 'そら' }, { id: 'kai', name: 'かい' },
+  { id: 'saku', name: 'さく' }, { id: 'tsuki', name: 'つき' }, { id: 'nami', name: 'なみ' }
+];
+const NAVI_CHAR = NAVI_CHARS[Math.floor(Math.random() * NAVI_CHARS.length)];
+const NAVI_FACE_BASE = `https://tt-sensei.github.io/navi-character-/assets/web/characters/${NAVI_CHAR.id}/expressions/`;
+const NAVI_FACE = {
+  normal: NAVI_FACE_BASE + '01-normal-smile.webp',
+  happy: NAVI_FACE_BASE + '02-happy.webp',
+  celeb: NAVI_FACE_BASE + '08-celebrating.webp'
+};
+const NAVI_CRAFT_LINES = [
+  'できたね！すごいじゃん！', 'その字、よく できたね！', 'パーツの くみあわせ、ばっちり！',
+  'つぎは もっと おおきな字に ちょうせんしてみよう！'
+];
+const NAVI_RESULT_LINES = [
+  'よく がんばったね！', 'つくった字は、もう おぼえたかな？', 'つぎは パズルで パーツを おさらいしてみよう！'
+];
+function naviLine(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+let selGrade = 2, selMode = 'turn', selCpu = 'weak';
+let selTurns = LS.get('kcg_turns', 15);
+if (![10, 15, 20, 30].includes(selTurns)) selTurns = 15;
+
+/* ================= パーティクル演出（Canvas） ================= */
+const fxCanvas = $('#fxCanvas');
+const fxCtx = fxCanvas.getContext('2d');
+let particles = [];
+function resizeCanvas() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function spawnBurst(x, y, count = 42, goldMode = false) {
+  if (reduceMotion) count = Math.ceil(count / 4);
+  const colors = goldMode
+    ? ['#ffca28', '#ff6f00', '#fff176', '#ff4081', '#69f0ae']
+    : ['#ff9800', '#4caf50', '#29b6f6', '#ffeb3b', '#ff7043'];
+  for (let i = 0; i < count; i++) {
+    const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const spd = 3 + Math.random() * 7.5;
+    particles.push({
+      x, y,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 2.5,
+      size: 5 + Math.random() * 6,
+      color: colors[i % colors.length],
+      alpha: 1,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.25,
+      shape: i % 3 === 0 ? 'star' : 'rect'
+    });
+  }
+}
+
+function tickParticles() {
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.22;
+    p.vx *= 0.98;
+    p.rot += p.vrot;
+    p.alpha -= 0.018;
+    if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+    fxCtx.save();
+    fxCtx.globalAlpha = p.alpha;
+    fxCtx.translate(p.x, p.y);
+    fxCtx.rotate(p.rot);
+    fxCtx.fillStyle = p.color;
+    if (p.shape === 'star') {
+      fxCtx.beginPath();
+      for (let s = 0; s < 5; s++) {
+        fxCtx.lineTo(Math.cos((18 + s * 72) * Math.PI / 180) * p.size, -Math.sin((18 + s * 72) * Math.PI / 180) * p.size);
+        fxCtx.lineTo(Math.cos((54 + s * 72) * Math.PI / 180) * (p.size * 0.45), -Math.sin((54 + s * 72) * Math.PI / 180) * (p.size * 0.45));
+      }
+      fxCtx.closePath(); fxCtx.fill();
+    } else {
+      fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+    }
+    fxCtx.restore();
+  }
+  requestAnimationFrame(tickParticles);
+}
+tickParticles();
+
+/* ================= サウンド・BGM・音声読み上げ ================= */
+let AC = null;
+function getAC() {
+  if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+function beep(freq, t0, dur, type = 'sine', vol = 0.2) {
+  if (!settings.sound) return;
+  try {
+    const ac = getAC();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = ac.currentTime + t0;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.04);
+  } catch (e) {}
+}
+const sndSelect = (n = 0) => beep(460 + n * 55, 0, 0.07, 'triangle', 0.18);
+const sndDraw = () => beep(520, 0, 0.08, 'triangle', 0.15);
+const sndDiscard = () => beep(260, 0, 0.13, 'sawtooth', 0.12);
+const sndCraft = (big = false) => {
+  beep(523.25, 0, 0.11, 'triangle', 0.22);
+  beep(659.25, 0.08, 0.11, 'triangle', 0.22);
+  beep(783.99, 0.16, 0.16, 'triangle', 0.24);
+  if (big) beep(1046.5, 0.25, 0.32, 'sine', 0.26);
+};
+const sndMission = () => {
+  [659, 880, 1175, 1318].forEach((f, i) => beep(f, i * 0.07, 0.18, 'sine', 0.2));
+};
+const sndWin = () => { [523, 659, 784, 1047, 1318].forEach((f, i) => beep(f, i * 0.11, 0.24, 'triangle', 0.22)); };
+const sndLose = () => { [392, 349, 311, 261].forEach((f, i) => beep(f, i * 0.14, 0.22, 'triangle', 0.18)); };
+
+// 優しい和風オルゴールBGM
+let bgmTimer = null, bgmStep = 0;
+const BGM_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 440.00, 523.25, 659.25, 587.33, 523.25, 392.00, 440.00, 523.25];
+function updateBGM() {
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+  if (settings.bgm) {
+    bgmTimer = setInterval(() => {
+      if (!settings.bgm) return;
+      try {
+        const ac = getAC();
+        const f = BGM_NOTES[bgmStep % BGM_NOTES.length];
+        bgmStep++;
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        const t = ac.currentTime;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.045, t + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+        o.connect(g).connect(ac.destination);
+        o.start(t); o.stop(t + 0.45);
+      } catch (e) {}
+    }, 480);
+  }
+}
+
+function speakKanji(rec, withChant = true) {
+  if (!settings.voice || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const readSample = (rec.kun || rec.on || '').split('・')[0].replace(/[()]/g, '');
+    const text = withChant
+      ? `${rec.k}。${readSample ? readSample + '。' : ''}${rec.chant || ''}`
+      : `${rec.k}。${readSample}`;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.rate = 1.05;
+    u.pitch = 1.1;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ================= ゲーム状態・ロジック ================= */
+let G = null;
+let timerInterval = null;
+let cpuTimer = null, quitTimer = null;
+
+function resetQuitBtn() {
+  clearTimeout(quitTimer); quitTimer = null;
+  const b = $('#quitBtn'); b.textContent = 'おわる'; b.classList.remove('active-toggle');
+}
+function floatText(text, x, y, cls = '') {
+  const d = document.createElement('div');
+  d.className = 'fx-float ' + cls; d.textContent = text;
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1150);
+}
+
+function targetKanji(grade) { return KANJI.filter(k => k.g <= grade); }
+
+function getPartDisplay(p) {
+  if (p === '?') return { main: '？', sub: '万能', name: 'なんでも' };
+  if (p === 'にくづき') return { main: '月', sub: '肉', name: 'にくづき' };
+  return { main: p, sub: '', name: PART_NAMES[p] || p };
+}
+
+// やまふだ作り：このゲームに出る字（プール）を先に決め、山札はその字だけから作る。
+// プール外の字をヒントに出すと「あと1枚」のパーツが山札に無いことがあるため、
+// ヒント・おたすけ一覧はプール内の字だけを対象にする（クラフト判定そのものは全対象字のまま）。
+// 大きな字（3パーツ以上）は山札の4割ぶんを先に確保し、残りを小さな字で埋める。
+function deckSizeFor(freq, mult) {
+  let s = 0;
+  for (const p in freq) {
+    const f = freq[p];
+    let c = f >= 15 ? 4 : f >= 6 ? 3 : f >= 2 ? 2 : 1;
+    c = Math.max(c, mult[p]);
+    s += c;
+  }
+  return s;
+}
+function deckFromFreq(freq, mult) {
+  const deck = [];
+  for (const p in freq) {
+    const f = freq[p];
+    let c = f >= 15 ? 4 : f >= 6 ? 3 : f >= 2 ? 2 : 1;
+    c = Math.max(c, mult[p]);
+    for (let i = 0; i < c; i++) deck.push(p);
+  }
+  return shuffle(deck);
+}
+function pickPool(grade) {
+  const cut = DECK_CUT[grade] || 120;
+  const tgt = targetKanji(grade);
+  const pool = [], freq = {}, mult = {};
+  const tryAdd = (k, limit) => {
+    const rc = counter(k.r);
+    const nf = Object.assign({}, freq), nm = Object.assign({}, mult);
+    for (const p in rc) { nf[p] = (nf[p] || 0) + rc[p]; nm[p] = Math.max(nm[p] || 0, rc[p]); }
+    if (deckSizeFor(nf, nm) <= limit) { pool.push(k); Object.assign(freq, nf); Object.assign(mult, nm); return true; }
+    return false;
+  };
+  const big = shuffle(tgt.filter(k => k.r.length >= 3));
+  const small = shuffle(tgt.filter(k => k.r.length < 3));
+  for (const k of big) tryAdd(k, Math.round(cut * 0.4));
+  for (const k of small) tryAdd(k, cut);
+  for (const k of big) if (!pool.includes(k)) tryAdd(k, cut);
+  return { pool, freq, deck: deckFromFreq(freq, mult) };
+}
+function buildDeck(grade) {
+  const deck = pickPool(grade).deck;
+  // 万能ワイルドカードを4枚追加
+  for (let i = 0; i < 4; i++) deck.push('?');
+  return shuffle(deck);
+}
+
+// このやまふだだけで（万能なしで）完成できる字の数
+function coverCount(deck, target) {
+  const dc = counter(deck);
+  return target.filter(k => { const rc = counter(k.r); return Object.keys(rc).every(p => (dc[p] || 0) >= rc[p]); }).length;
+}
+
+// 万能カード('?')最大1枚まで許容してレシピ判定
+function canMake(hand, rec) {
+  const hc = counter(hand);
+  const rc = counter(rec.r);
+  let deficit = 0;
+  for (const p in rc) {
+    const need = rc[p] - (hc[p] || 0);
+    if (need > 0) deficit += need;
+  }
+  if (deficit === 0) return true;
+  if (deficit === 1 && (hc['?'] || 0) >= 1) return true;
+  return false;
+}
+
+function craftable(hand) { return G.target.filter(k => canMake(hand, k)); }
+
+function oneAway(hand) {
+  const hc = counter(hand);
+  const hasWild = (hc['?'] || 0) > 0;
+  // 山札に残っているパーツ（万能『?』もふくむ）。足りないパーツが山札にも無ければ、その字はもう作れないのでヒントに出さない。
+  const dc = G ? counter(G.deck) : {};
+  const out = [];
+  for (const k of (G ? G.pool : [])) {
+    const rc = counter(k.r);
+    let miss = null, missN = 0;
+    const needs = {};
+    for (const p in rc) {
+      const d = rc[p] - (hc[p] || 0);
+      if (d > 0) { miss = p; missN += d; needs[p] = d; }
+    }
+    const targetDeficit = hasWild ? 2 : 1;
+    if (missN !== targetDeficit) continue;
+    let drawable = (dc['?'] || 0);
+    for (const p in needs) drawable += Math.min(needs[p], dc[p] || 0);
+    if (drawable < missN - (hasWild ? 1 : 0)) continue;
+    out.push({ rec: k, missing: miss });
+  }
+  return out;
+}
+
+function scoreOf(rec, freq, combo = 0, mission = null, hintless = false) {
+  const rc = counter(rec.r);
+  let kasane = false, rare = false;
+  for (const p in rc) {
+    if (rc[p] >= 2) kasane = true;
+    if (rarityOf(p) >= 3) rare = true;
+  }
+  const base = rec.r.length;
+  const comboBonus = combo >= 2 ? Math.min(3, combo - 1) : 0;
+  const missionHit = mission ? mission.check(rec) : false;
+  const missionBonus = missionHit ? 3 : 0;
+  const raw = base + (kasane ? 1 : 0) + (rare ? 1 : 0) + comboBonus + missionBonus;
+  const total = hintless ? Math.round(raw * 1.5) : raw;
+  return { base, kasane, rare, comboBonus, missionHit, missionBonus, noHintBonus: total - raw, total };
+}
+
+function generateMission(target, freq) {
+  const candidates = [];
+  // よく出るパーツを使うお題
+  const popularParts = Object.entries(freq).filter(([p, c]) => c >= 6 && p !== '一').map(([p]) => p);
+  if (popularParts.length) {
+    const p = popularParts[Math.floor(Math.random() * popularParts.length)];
+    const pname = getPartDisplay(p).name;
+    candidates.push({
+      label: `『${getPartDisplay(p).main}（${pname}）』を つかう かんじ`,
+      check: rec => rec.r.includes(p)
+    });
+  }
+  candidates.push({
+    label: '3まい 以上の パーツで つくる かんじ',
+    check: rec => rec.r.length >= 3
+  });
+  candidates.push({
+    label: 'おなじ パーツを かさねて つくる かんじ',
+    check: rec => { const c = counter(rec.r); return Object.values(c).some(v => v >= 2); }
+  });
+  candidates.push({
+    label: 'ゴールドの レアパーツ（★★★）を つかう かんじ',
+    check: rec => rec.r.some(p => rarityOf(p) >= 3)
+  });
+  candidates.push({
+    label: 'くんよみが ある かんじ',
+    check: rec => Boolean(rec.kun)
+  });
+  // 実際に作れる漢字が3つ以上あるお題を優先
+  shuffle(candidates);
+  for (const m of candidates) {
+    if (target.filter(k => m.check(k)).length >= 3) return m;
+  }
+  return candidates[0];
+}
+
+function newGame() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  clearTimeout(cpuTimer); cpuTimer = null; resetQuitBtn();
+  const target = targetKanji(selGrade);
+  const picked = pickPool(selGrade);
+  const freq = picked.freq;
+  RAR = computeRarity(freq);
+  const deck = picked.deck;
+  for (let i = 0; i < 4; i++) deck.push('?');
+  shuffle(deck);
+  G = {
+    mode: selMode, cpuLevel: selCpu, grade: selGrade,
+    target, pool: picked.pool, freq, deck,
+    you: [], cpu: [], scoreYou: 0, scoreCpu: 0,
+    sel: new Set(), turn: 'you', over: false, busy: false,
+    madeYou: 0, madeCpu: 0, combo: 0, maxCombo: 0, log: [], freshFrom: null, noHint: !!settings.nohint, choices: null, turnsMax: selTurns, turnsLeft: selTurns,
+    mulliganUsed: false,
+    mission: generateMission(picked.pool, freq),
+    timeLeft: 60,
+    cpuSay: 'よろしくね！'
+  };
+  for (let i = 0; i < HAND_SIZE; i++) {
+    G.you.push(G.deck.pop());
+    if (G.mode === 'cpu') G.cpu.push(G.deck.pop());
+  }
+  assistHand(G.you);
+  if (G.mode === 'cpu') assistHand(G.cpu);
+  $('#home').style.display = 'none';
+  $('#game').classList.add('on');
+  $('#workbench').classList.add('hidden');
+  const cov = coverCount(G.deck.concat(G.you, G.cpu), target);
+  $('#fieldInner').innerHTML = `<div class="wait-msg">したの パーツカードを タップして かんじを つくろう！<br><small style="font-size:14px;">このゲームの パーツで つくれる字：${cov}字（まいかい かわるよ）</small></div>`;
+
+  if (G.mode === 'time') {
+    timerInterval = setInterval(() => {
+      if (!G || G.over) return;
+      if (document.hidden || document.querySelector('.modal-bg.on')) return; // ずかん・一覧・あそびかたを見ている間は一時停止
+      G.timeLeft--;
+      if (G.timeLeft <= 10 && G.timeLeft > 0) beep(880, 0, 0.06, 'sine', 0.14);
+      renderTopBar();
+      if (G.timeLeft <= 0) finishGame();
+    }, 1000);
+  }
+  render();
+}
+
+/* ================= 描画 ================= */
+function renderTopBar() {
+  if (!G) return;
+  const comboHtml = G.combo >= 2 ? `<span class="combo-badge">🔥 ${G.combo}コンボ！</span>` : '';
+  $('#scoreBox').innerHTML = G.mode === 'cpu'
+    ? `<span class="you">😊 あなた ${G.scoreYou}点</span> ${comboHtml} <span class="cpu">🤖 CPU ${G.scoreCpu}点</span>`
+    : `<span class="you">🏆 ${G.scoreYou}点</span> <span style="font-size:14px;color:#7a5422;">(${G.madeYou}字)</span> ${comboHtml}`;
+
+  const db = $('#deckBox');
+  if (G.mode === 'time') {
+    db.textContent = `⏱ のこり ${G.timeLeft}びょう`;
+    db.classList.toggle('timer-warn', G.timeLeft <= 10);
+  } else if (G.mode === 'turn') {
+    db.textContent = `🎯 のこり ${G.turnsLeft}ターン`;
+    db.classList.toggle('timer-warn', G.turnsLeft <= 3);
+  } else {
+    db.textContent = `🂠 やまふだ ${G.deck.length}まい`;
+    db.classList.remove('timer-warn');
+  }
+
+  const tb = $('#timeBar');
+  tb.classList.toggle('hidden', G.mode !== 'time');
+  if (G.mode === 'time') {
+    tb.firstElementChild.style.width = Math.max(0, G.timeLeft / 60 * 100) + '%';
+    tb.classList.toggle('warn', G.timeLeft <= 10);
+  }
+
+  const tt = $('#turnTag');
+  if (G.mode === 'cpu') {
+    tt.textContent = G.turn === 'you' ? '😊 あなたの ばん' : '🤖 CPU 思考中…';
+    tt.classList.toggle('cpu-turn', G.turn !== 'you');
+  } else {
+    tt.textContent = `📘 ${G.grade === 2 ? '1・2' : G.grade}年生まで${G.noHint ? ' 🧠ヒントなし' : ''}`;
+    tt.classList.remove('cpu-turn');
+  }
+  $('#inGameVoiceBtn').classList.toggle('active-toggle', settings.voice);
+  $('#inGameVoiceBtn').textContent = settings.voice ? '🗣️ こえON' : '🔇 こえOFF';
+}
+
+function render() {
+  if (!G) return;
+  renderTopBar();
+  $('#listBtn').classList.toggle('hidden', !!G.noHint);
+
+  // お題 & CPUエリア
+  $('#missionText').textContent = G.mission ? G.mission.label : '―';
+  const cpuArea = $('#cpuArea');
+  if (G.mode === 'cpu') {
+    cpuArea.classList.remove('hidden');
+    $('#cpuCards').innerHTML = G.cpu.map(() => '<div class="cpu-card"></div>').join('');
+    $('#cpuSay').textContent = G.cpuSay;
+  } else {
+    cpuArea.classList.add('hidden');
+  }
+
+  // 手札カード描画
+  const hr = $('#handRow');
+  hr.innerHTML = '';
+  G.you.forEach((p, i) => {
+    const disp = getPartDisplay(p);
+    const f = G.freq[p] || 0;
+    const isWild = p === '?';
+    const isSuper = !isWild && rarityOf(p) >= 3;
+    const isRare = !isWild && rarityOf(p) === 2;
+
+    const b = document.createElement('button');
+    b.className = 'pcard'
+      + (isWild ? ' wild' : isSuper ? ' rare-gold' : isRare ? ' rare-silver' : '')
+      + (G.sel.has(i) ? ' sel' : '')
+      + (G.freshFrom != null && i >= G.freshFrom ? ' deal' : '');
+    if (G.freshFrom != null && i >= G.freshFrom) b.style.animationDelay = ((i - G.freshFrom) * 60) + 'ms';
+    const rarityLabel = isWild ? '✨万能' : isSuper ? '★★★' : isRare ? '★★' : '★';
+    b.innerHTML = `
+      <div class="rarity">${rarityLabel}</div>
+      <div class="glyph-box">
+        <div class="glyph">${disp.main}</div>
+        ${disp.sub ? `<span class="sub-badge">${disp.sub}</span>` : ''}
+      </div>
+      <div class="pname">${disp.name}</div>`;
+    b.disabled = G.turn !== 'you' || G.busy || G.over;
+    b.onclick = () => toggleSel(i);
+    hr.appendChild(b);
+  });
+
+  renderWorkbench();
+  renderCraftRow();
+  renderHints();
+
+  const matches = matchingRecipes();
+  if (G.noHint) {
+    $('#craftBtn').disabled = !(G.turn === 'you' && !G.busy && !G.over && G.sel.size >= 1);
+    $('#craftBtn').textContent = '🧩 クラフト！';
+  } else {
+    $('#craftBtn').disabled = !(G.turn === 'you' && !G.busy && !G.over && matches.length === 1);
+    $('#craftBtn').textContent = matches.length > 1 ? '🧩 どれにする？（下の緑を押そう）' : '🧩 クラフト！';
+  }
+  const maxDiscard = G.mode === 'cpu' ? 1 : 3; // ターンアタックなどでは 3まいまで いっぺんに すてられる
+  const dn = G.sel.size;
+  $('#discardBtn').disabled = !(G.turn === 'you' && !G.busy && !G.over && dn >= 1 && dn <= maxDiscard);
+  $('#discardBtn').textContent = dn > maxDiscard ? `🗑 すてるのは ${maxDiscard}まいまで`
+    : dn >= 1 ? `🗑 ${dn}まい すてて ひく` : `🗑 すてて ひく（${maxDiscard}まいまで）`;
+  $('#mulliganBtn').disabled = !(G.turn === 'you' && !G.busy && !G.over && !G.mulliganUsed && G.deck.length >= HAND_SIZE);
+  $('#mulliganBtn').textContent = G.mulliganUsed ? '🔄 交換ずみ' : '🔄 てふだ全交換(1回)';
+}
+
+function selectedParts() { return [...G.sel].map(i => G.you[i]); }
+
+// 選択中のカード（万能カード最大1枚含む）に完全一致するレシピ
+function matchingRecipes() {
+  if (!G.sel.size) return [];
+  const sp = selectedParts();
+  const wildCount = sp.filter(p => p === '?').length;
+  if (wildCount > 1) return [];
+  const sc = counter(sp.filter(p => p !== '?'));
+
+  return G.target.filter(k => {
+    if (k.r.length !== sp.length) return false;
+    const rc = counter(k.r);
+    let diff = 0;
+    const keys = new Set([...Object.keys(sc), ...Object.keys(rc)]);
+    for (const p of keys) {
+      const d = (rc[p] || 0) - (sc[p] || 0);
+      if (d < 0) return false;
+      diff += d;
+    }
+    return diff === wildCount;
+  });
+}
+
+function renderWorkbench() {
+  const wb = $('#workbench');
+  if (!G.sel.size || G.turn !== 'you') {
+    wb.classList.add('hidden');
+    return;
+  }
+  wb.classList.remove('hidden');
+  const sp = selectedParts();
+  const matches = G.noHint ? [] : matchingRecipes();
+
+  let html = sp.map((p, idx) => {
+    const d = getPartDisplay(p);
+    return `${idx > 0 ? '<span class="wb-plus">＋</span>' : ''}
+      <div class="wb-slot"><div class="wg">${d.main}</div><div class="wn">${d.name}</div></div>`;
+  }).join('');
+
+  html += '<span class="wb-plus">＝</span>';
+  if (matches.length === 1) {
+    const s = scoreOf(matches[0], G.freq, G.combo + 1, G.mission);
+    html += `<div class="wb-result ready"><div class="rk">${matches[0].k}</div><div class="rp">＋${s.total}点！</div></div>`;
+  } else if (matches.length > 1) {
+    html += `<div class="wb-result ready"><div class="rk">${matches.map(m => m.k).join('・')}</div><div class="rp">どれか選べる！</div></div>`;
+  } else {
+    html += `<div class="wb-result"><div class="rk" style="color:#b89b6e;">？</div><div class="rp">くみあわせ中</div></div>`;
+  }
+  wb.innerHTML = html;
+}
+
+function renderCraftRow() {
+  const row = $('#craftRow');
+  if (G.noHint) {
+    if (G.turn === 'you' && !G.over && G.choices && G.choices.length) {
+      row.innerHTML = '<span class="craft-label">どの かんじ？ えらんでね：</span>'
+        + G.choices.map(k => `<button class="craft-chip" data-k="${k}">${k}</button>`).join('');
+      row.querySelectorAll('.craft-chip').forEach(ch => ch.onclick = () => doCraft('you', ch.dataset.k));
+    } else if (G.turn === 'you' && !G.busy && !G.over) {
+      row.innerHTML = '<span class="no-craft">🧠 しっている かんじを おもいうかべて、パーツを えらぼう！</span>';
+    } else row.innerHTML = '';
+    return;
+  }
+  const matches = matchingRecipes();
+  if (G.sel.size && matches.length) {
+    row.innerHTML = '<span class="craft-label">✨ つくれる漢字：</span>' + matches.map(k => {
+      const s = scoreOf(k, G.freq, G.combo + 1, G.mission);
+      return `<button class="craft-chip ${s.missionHit ? 'mission-hit' : ''}" data-k="${k.k}">
+        ${s.missionHit ? '🎯' : ''}${k.k} <span class="pts">+${s.total}点</span>
+      </button>`;
+    }).join('');
+  } else if (G.turn === 'you' && !G.busy) {
+    const can = craftable(G.you);
+    if (can.length) {
+      // お題クリアや高得点順に並べる
+      can.sort((a, b) => scoreOf(b, G.freq, G.combo + 1, G.mission).total - scoreOf(a, G.freq, G.combo + 1, G.mission).total);
+      row.innerHTML = '<span class="craft-label">いま つくれる字：</span>' + can.slice(0, 7).map(k => {
+        const s = scoreOf(k, G.freq, G.combo + 1, G.mission);
+        return `<button class="craft-chip ${s.missionHit ? 'mission-hit' : ''}" data-k="${k.k}">
+          ${s.missionHit ? '🎯' : ''}${k.k} <span class="pts">+${s.total}点</span>
+        </button>`;
+      }).join('');
+    } else {
+      row.innerHTML = '<span class="no-craft">いまは つくれる字が ないよ。いらない カードを すてて ひくか、てふだ交換してみよう！</span>';
+    }
+  } else {
+    row.innerHTML = '';
+  }
+  row.querySelectorAll('.craft-chip').forEach(ch => ch.onclick = () => doCraft('you', ch.dataset.k));
+}
+
+function renderHints() {
+  const hb = $('#hintBar');
+  if (G.turn !== 'you' || G.over || G.noHint) { hb.innerHTML = ''; return; }
+  const oa = oneAway(G.you).slice(0, 2);
+  hb.innerHTML = oa.map(o => {
+    const d = getPartDisplay(o.missing);
+    return `💡 あと <span class="miss-part">『${d.main}（${d.name}）』</span> で <b>『${o.rec.k}』</b>！`;
+  }).join('　');
+}
+
+function showCrafted(who, rec, s, isNew) {
+  const whoJa = who === 'you' ? '😊 あなた' : '🤖 CPU';
+  const tags = [];
+  tags.push(`<span class="btag">基本 ${s.base}点</span>`);
+  if (s.kasane) tags.push(`<span class="btag">かさね ＋1</span>`);
+  if (s.rare) tags.push(`<span class="btag">レア ＋1</span>`);
+  if (s.comboBonus > 0) tags.push(`<span class="btag">🔥コンボ ＋${s.comboBonus}</span>`);
+  if (s.missionHit) tags.push(`<span class="btag mission">🎯お題クリア ＋${s.missionBonus}</span>`);
+  if (s.noHintBonus > 0) tags.push(`<span class="btag mission">🧠ヒントなし ＋${s.noHintBonus}</span>`);
+
+  $('#workbench').classList.add('hidden');
+  $('#fieldInner').innerHTML = `
+    <div class="crafted-wrap">
+      <div class="cw-left">
+        <div class="cw-recipe">${rec.r.map(p => `<span class="rp-chip">${getPartDisplay(p).main}</span>`).join('<span>＋</span>')}<span>＝</span></div>
+        <div class="crafted-kanji-tile" id="craftedBigChar" title="タップで よみあげ">${rec.k}</div>
+        <button class="speak-mini-btn" id="replayVoiceBtn">🔊 よむ</button>
+      </div>
+      <div class="cw-right">
+        <div class="crafted-top">
+          <span class="crafted-who">${whoJa}の クラフト！</span>
+          <span class="grade-pill">小${rec.g}</span>
+          ${isNew ? '<span class="new-badge">✨ NEW! はじめてゲット！</span>' : ''}
+        </div>
+        ${who === 'you' ? `<div class="crafted-navi"><img src="${NAVI_FACE.happy}" alt="${NAVI_CHAR.name}" onerror="this.remove()"><span>${naviLine(NAVI_CRAFT_LINES)}</span></div>` : ''}
+        <div class="crafted-points">＋${s.total}点！</div>
+        <div class="bonus-tags">${tags.join('')}</div>
+        <div class="cw-reads">
+          <div class="cw-read"><span>おん</span><b>${rec.on || '―'}</b></div>
+          <div class="cw-read"><span>くん</span><b>${rec.kun || '―'}</b></div>
+        </div>
+        ${rec.chant ? `<div class="crafted-chant">🎵 ${rec.chant}</div>` : ''}
+      </div>
+    </div>`;
+
+  const playVoice = () => speakKanji(rec, true);
+  $('#craftedBigChar').onclick = playVoice;
+  $('#replayVoiceBtn').onclick = playVoice;
+}
+
+/* ================= アクション ================= */
+function toggleSel(i) {
+  G.freshFrom = null; G.choices = null;
+  if (G.sel.has(i)) G.sel.delete(i);
+  else G.sel.add(i);
+  sndSelect(G.sel.size);
+  render();
+}
+
+// 手札から必要パーツ消費（足りない1枚は万能'?'で代用）
+function removeParts(hand, rec) {
+  const need = counter(rec.r);
+  const rest = [];
+  let wildNeeded = 0;
+  for (const p of hand) {
+    if (p !== '?' && need[p] > 0) {
+      need[p]--;
+    } else {
+      rest.push(p);
+    }
+  }
+  for (const p in need) wildNeeded += need[p];
+  const finalHand = [];
+  for (const p of rest) {
+    if (p === '?' && wildNeeded > 0) {
+      wildNeeded--;
+    } else {
+      finalHand.push(p);
+    }
+  }
+  return finalHand;
+}
+
+function refill(hand) {
+  // タイムアタックモードは山札が尽きたら自動再生成
+  if (G.mode === 'time' && G.deck.length < HAND_SIZE) {
+    G.deck.push(...buildDeck(G.grade));
+  }
+  while (hand.length < HAND_SIZE && G.deck.length) {
+    hand.push(G.deck.pop());
+  }
+  assistHand(hand);
+}
+
+// 「クラフトできる」が いちばん たのしいので、手札に 2まい以上で つくれる字が 毎回 いくつかは あるように、
+// やまふだから ひつような パーツを すこしだけ よびよせる（いらない カードと こうかん）。
+const ASSIST_MIN_OPTIONS = 3;
+function multiOptions(hand) { return craftable(hand).filter(k => k.r.length >= 2); }
+function assistHand(hand) {
+  if (!G || G.deck.length < 4) return;
+  for (let guard = 0; guard < 4 && multiOptions(hand).length < ASSIST_MIN_OPTIONS; guard++) {
+    const hc = counter(hand), dc = counter(G.deck);
+    let best = [], bestMiss = 99;
+    for (const k of G.target) {
+      if (k.r.length < 2) continue;
+      const rc = counter(k.r);
+      const miss = []; let ok = true;
+      for (const p in rc) {
+        const need = rc[p] - (hc[p] || 0);
+        if (need > 0) {
+          if ((dc[p] || 0) < need) { ok = false; break; }
+          for (let i = 0; i < need; i++) miss.push(p);
+        }
+      }
+      if (!ok || miss.length === 0 || miss.length > 2) continue;
+      if (miss.length < bestMiss) { bestMiss = miss.length; best = []; }
+      if (miss.length === bestMiss) best.push({ k, miss });
+    }
+    if (!best.length) break;
+    const pick = best[Math.floor(Math.random() * best.length)];
+    // この字に いらない カード（万能は のこす）の場所
+    // いま つくれる字に つかう カードは なるべく のこす
+    const prot = new Set();
+    for (const k of multiOptions(hand)) {
+      const need = counter(k.r);
+      hand.forEach((p, i) => { if (need[p] > 0) { need[p]--; prot.add(i); } });
+    }
+    const rem = counter(pick.k.r), free = [];
+    hand.forEach((p, i) => { if (rem[p] > 0) rem[p]--; else free.push(i); });
+    const cost = i => (hand[i] === '?' ? 2 : 0) + (prot.has(i) ? 1 : 0);
+    free.sort((a, b) => cost(a) - cost(b));
+    if (free.length < pick.miss.length) break;
+    pick.miss.forEach((p, n) => {
+      const di = G.deck.lastIndexOf(p);
+      if (di < 0) return;
+      const out = hand[free[n]];
+      hand[free[n]] = G.deck.splice(di, 1)[0];
+      G.deck.splice(Math.floor(Math.random() * (G.deck.length + 1)), 0, out);
+    });
+  }
+}
+
+function doCraft(who, kanjiChar) {
+  if (!G || G.over) return;
+  if (who === 'you' && (G.turn !== 'you' || G.busy)) return;
+  const rec = G.target.find(k => k.k === kanjiChar);
+  if (!rec) return;
+  const hand = who === 'you' ? G.you : G.cpu;
+  if (!canMake(hand, rec)) return;
+
+  let isNew = false;
+  let s;
+  if (who === 'you') {
+    G.combo++;
+    G.maxCombo = Math.max(G.maxCombo, G.combo);
+    s = scoreOf(rec, G.freq, G.combo, G.mission, G.noHint);
+    G.you = removeParts(hand, rec);
+    G.scoreYou += s.total;
+    G.madeYou++;
+    if (G.mode === 'turn') G.turnsLeft--;
+    G.sel.clear();
+    if (!collection.has(rec.k)) {
+      isNew = true;
+      collection.add(rec.k);
+      LS.set('kcg_collection', [...collection]);
+    }
+    if (s.missionHit) {
+      G.mission = generateMission(G.pool, G.freq);
+    }
+  } else {
+    s = scoreOf(rec, G.freq, 0, G.mission);
+    G.cpu = removeParts(hand, rec);
+    G.scoreCpu += s.total;
+    G.madeCpu++;
+    G.cpuSay = rec.r.length >= 3 ? `やった！『${rec.k}』大作だ！` : `『${rec.k}』を クラフト！`;
+    if (s.missionHit) {
+      G.mission = generateMission(G.pool, G.freq);
+    }
+  }
+
+  sndCraft(rec.r.length >= 3 || s.missionHit);
+  if (s.missionHit) setTimeout(sndMission, 220);
+
+  const rect = $('#field').getBoundingClientRect();
+  spawnBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.45, rec.r.length >= 3 ? 65 : 40, s.missionHit || isNew);
+
+  showCrafted(who, rec, s, isNew);
+  if (who === 'you') {
+    speakKanji(rec, true);
+    G.log.push({ k: rec.k, isNew });
+    floatText(`＋${s.total}点`, rect.left + rect.width / 2, rect.top + 34);
+    if (G.combo >= 2) floatText(`🔥 ${G.combo}コンボ！`, rect.left + rect.width / 2, rect.top + 84, 'combo');
+    G.freshFrom = G.you.length; G.choices = null;
+  } else {
+    floatText(`＋${s.total}点`, rect.left + rect.width / 2, rect.top + 34, 'cpu');
+  }
+
+  refill(who === 'you' ? G.you : G.cpu);
+  render();
+  afterAction(who);
+}
+
+function doDiscard(who, idx) {
+  if (who === 'you') {
+    G.combo = 0;
+    if (G.mode === 'turn') G.turnsLeft--;
+    const idxs = (Array.isArray(idx) ? idx : [idx]).slice().sort((a, b) => b - a);
+    for (const j of idxs) G.you.splice(j, 1);
+    G.sel.clear();
+    G.freshFrom = G.you.length; G.choices = null;
+    refill(G.you);
+    sndDiscard();
+  } else {
+    G.cpu.splice(idx, 1);
+    refill(G.cpu);
+    G.cpuSay = '1まい いれかえよう…';
+  }
+  render();
+  afterAction(who);
+}
+
+function doMulligan() {
+  if (!G || G.mulliganUsed || G.turn !== 'you' || G.busy || G.over || G.deck.length < HAND_SIZE) return;
+  G.mulliganUsed = true;
+  G.combo = 0;
+  G.sel.clear();
+  G.deck.unshift(...G.you);
+  shuffle(G.deck);
+  G.you = [];
+  G.freshFrom = 0; G.choices = null;
+  refill(G.you);
+  sndDraw();
+  render();
+}
+
+function sortHand() {
+  if (!G || G.busy || G.over) return;
+  G.sel.clear(); G.freshFrom = null; G.choices = null;
+  G.you.sort((a, b) => {
+    if (a === '?') return -1;
+    if (b === '?') return 1;
+    return a.localeCompare(b, 'ja');
+  });
+  sndSelect(1);
+  render();
+}
+
+function isFinished() {
+  if (G.mode === 'time') return G.timeLeft <= 0;
+  if (G.mode === 'turn') return G.turnsLeft <= 0 || (!G.deck.length && (!craftable(G.you).length || !G.you.length));
+  if (!G.deck.length) {
+    if (G.mode === 'score') return !craftable(G.you).length || !G.you.length;
+    return (!craftable(G.you).length || !G.you.length) && (!craftable(G.cpu).length || !G.cpu.length);
+  }
+  return false;
+}
+
+function afterAction(who) {
+  if (isFinished()) { finishGame(); return; }
+  if (G.mode === 'cpu') {
+    if (who === 'you') {
+      G.turn = 'cpu'; G.busy = true; G.cpuSay = 'うーん、どれにしよう…';
+      render();
+      cpuTimer = setTimeout(cpuTurn, 1000);
+    } else {
+      G.turn = 'you'; G.busy = false;
+      render();
+      if (isFinished()) finishGame();
+    }
+  }
+}
+
+/* ================= CPU AI（3段階） ================= */
+function cpuTurn() {
+  cpuTimer = null;
+  if (!G || G.over || G.turn !== 'cpu') return;
+  const hand = G.cpu;
+  const can = craftable(hand);
+  const oa = oneAway(hand);
+  const bigAway = oa.filter(o => o.rec.r.length >= 3);
+  let act = null;
+
+  if (G.cpuLevel === 'weak') {
+    if (can.length) {
+      can.sort((a, b) => scoreOf(a, G.freq, 0, G.mission).total - scoreOf(b, G.freq, 0, G.mission).total);
+      act = { type: 'craft', rec: can[0] };
+    }
+  } else if (G.cpuLevel === 'normal') {
+    if (can.length) {
+      can.sort((a, b) => scoreOf(b, G.freq, 0, G.mission).total - scoreOf(a, G.freq, 0, G.mission).total);
+      act = { type: 'craft', rec: can[0] };
+    }
+  } else {
+    // strong: お題や3枚以上の大作を狙う
+    const highValue = can.filter(k => k.r.length >= 3 || (G.mission && G.mission.check(k)));
+    if (highValue.length) {
+      highValue.sort((a, b) => scoreOf(b, G.freq, 0, G.mission).total - scoreOf(a, G.freq, 0, G.mission).total);
+      act = { type: 'craft', rec: highValue[0] };
+    } else if (can.length) {
+      const keepParts = new Set();
+      for (const o of bigAway) for (const p of o.rec.r) keepParts.add(p);
+      const free = can.filter(k => !k.r.some(p => keepParts.has(p)));
+      if (free.length) {
+        free.sort((a, b) => scoreOf(b, G.freq, 0, G.mission).total - scoreOf(a, G.freq, 0, G.mission).total);
+        act = { type: 'craft', rec: free[0] };
+      } else if (!bigAway.length || (G.cpuHold || 0) >= 2) {
+        can.sort((a, b) => scoreOf(b, G.freq, 0, G.mission).total - scoreOf(a, G.freq, 0, G.mission).total);
+        act = { type: 'craft', rec: can[0] };
+      }
+    }
+  }
+
+  if (act) {
+    G.cpuHold = 0;
+    doCraft('cpu', act.rec.k);
+    return;
+  }
+  if (can.length) G.cpuHold = (G.cpuHold || 0) + 1;
+
+  let idx = Math.floor(Math.random() * hand.length);
+  if (G.cpuLevel !== 'weak' && hand.length) {
+    const keep = new Set(['?']);
+    for (const o of oa) for (const p of o.rec.r) keep.add(p);
+    let bestI = 0, bestV = Infinity;
+    hand.forEach((p, i) => {
+      const v = (G.freq[p] || 0) + (keep.has(p) ? 1000 : 0);
+      if (v < bestV) { bestV = v; bestI = i; }
+    });
+    idx = bestI;
+  }
+  doDiscard('cpu', idx);
+}
+
+/* ================= ゲーム終了 ================= */
+function renderResultKanji() {
+  const box = $('#resultKanji');
+  const m = new Map();
+  for (const e of G.log) {
+    const cur = m.get(e.k) || { n: 0, isNew: false };
+    cur.n++; cur.isNew = cur.isNew || e.isNew; m.set(e.k, cur);
+  }
+  if (!m.size) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="rk-title">📝 きょう つくった かんじ（タップで よみあげ）</div><div class="rk-list">'
+    + [...m].map(([k, v]) => {
+      const rec = KANJI.find(x => x.k === k);
+      const rd = ((rec.kun || rec.on || '').split('・')[0]).replace(/[()]/g, '');
+      return `<button class="rk-chip ${v.isNew ? 'new' : ''}" data-k="${k}">
+        ${v.isNew ? '<span class="n">NEW</span>' : ''}${v.n > 1 ? `<span class="x">×${v.n}</span>` : ''}
+        <b>${k}</b><small>${rd || '―'}</small></button>`;
+    }).join('') + '</div>';
+  box.querySelectorAll('.rk-chip').forEach(el => el.onclick = () => {
+    const rec = KANJI.find(x => x.k === el.dataset.k);
+    if (rec) speakKanji(rec, true);
+  });
+}
+
+function finishGame() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  clearTimeout(cpuTimer); cpuTimer = null; resetQuitBtn();
+  G.over = true; G.busy = false; render();
+  const tgt = G.target.length;
+  const BK = G.noHint ? G.grade + 'h' : G.grade;
+  const collInGrade = G.target.filter(k => collection.has(k.k)).length;
+
+  if (G.mode === 'score') {
+    const prev = best[BK] || 0;
+    const isNew = G.scoreYou > prev;
+    if (isNew) { best[BK] = G.scoreYou; LS.set('kcg_best', best); }
+    $('#resultTitle').textContent = '♾ むげんクラフト けっか';
+    $('#resultBig').textContent = `${G.scoreYou}点！`;
+    $('#resultLine1').textContent = `つくった字：${G.madeYou}字 ／ さいだい ${G.maxCombo}コンボ！`;
+    $('#resultLine2').textContent = isNew ? '🎉 ベストスコア こうしん！！' : `これまでのベスト：${best[BK]}点`;
+    $('#resultLine3').textContent = `📚 コレクション（小${G.grade}まで）：${collInGrade} / ${tgt}字`;
+    isNew ? sndWin() : sndCraft(true);
+  } else if (G.mode === 'turn') {
+    const TK = `${G.grade}-${G.turnsMax}` + (G.noHint ? 'h' : '');
+    const prev = bestTurn[TK] || 0;
+    const isNew = G.scoreYou > prev;
+    if (isNew) { bestTurn[TK] = G.scoreYou; LS.set('kcg_best_turn', bestTurn); }
+    const used = G.turnsMax - G.turnsLeft;
+    $('#resultTitle').textContent = '🎯 ターンアタック けっか';
+    $('#resultBig').textContent = `${G.scoreYou}点！`;
+    $('#resultLine1').textContent = `${used}ターンで ${G.madeYou}字 クラフト！（さいだい ${G.maxCombo}コンボ）`;
+    $('#resultLine2').textContent = isNew ? '🎉 ベストスコア こうしん！！' : `この ルール（${G.turnsMax}ターン）の ベスト：${bestTurn[TK]}点`;
+    $('#resultLine3').textContent = `📚 コレクション（小${G.grade}まで）：${collInGrade} / ${tgt}字`;
+    isNew ? sndWin() : sndCraft(true);
+  } else if (G.mode === 'time') {
+    const prev = bestTime[BK] || 0;
+    const isNew = G.scoreYou > prev;
+    if (isNew) { bestTime[BK] = G.scoreYou; LS.set('kcg_best_time', bestTime); }
+    $('#resultTitle').textContent = '⏱ 60びょうアタック けっか';
+    $('#resultBig').textContent = `${G.scoreYou}点！`;
+    $('#resultLine1').textContent = `60びょうで ${G.madeYou}字 クラフト！（さいだい ${G.maxCombo}コンボ）`;
+    $('#resultLine2').textContent = isNew ? '🎉 タイムアタック新記録！！' : `これまでのベスト：${bestTime[BK]}点`;
+    $('#resultLine3').textContent = `📚 コレクション（小${G.grade}まで）：${collInGrade} / ${tgt}字`;
+    isNew ? sndWin() : sndCraft(true);
+  } else {
+    const win = G.scoreYou > G.scoreCpu, draw = G.scoreYou === G.scoreCpu;
+    if (!draw) { if (win) cpuWins.win++; else cpuWins.lose++; LS.set('kcg_cpuwins', cpuWins); }
+    $('#resultTitle').textContent = draw ? '🤝 ひきわけ！' : win ? '🎉 あなたの かち！！' : '🤖 CPUの かち…';
+    $('#resultBig').textContent = `あなた ${G.scoreYou}点 ： CPU ${G.scoreCpu}点`;
+    $('#resultLine1').textContent = `つくった字：あなた ${G.madeYou}字 ／ CPU ${G.madeCpu}字`;
+    $('#resultLine2').textContent = `たいせんせいせき：${cpuWins.win}勝 ${cpuWins.lose}敗`;
+    $('#resultLine3').textContent = `📚 コレクション（小${G.grade}まで）：${collInGrade} / ${tgt}字`;
+    win ? sndWin() : draw ? sndCraft(true) : sndLose();
+  }
+  if (G.noHint) $('#resultTitle').textContent += '（ヒントなし🧠）';
+  const rn = $('#resultNavi');
+  if (rn) rn.innerHTML = `<img src="${NAVI_FACE.celeb}" alt="${NAVI_CHAR.name}" onerror="this.remove()"><span>${naviLine(NAVI_RESULT_LINES)}</span>`;
+  renderResultKanji();
+  spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 70, true);
+  setTimeout(() => $('#resultModal').classList.add('on'), 550);
+}
+
+/* ================= おたすけ漢字一覧 ================= */
+let listFilter = 'can';
+function openList() {
+  listFilter = 'can';
+  document.querySelectorAll('#listFilters .chip').forEach(x => x.classList.toggle('sel', x.dataset.f === listFilter));
+  renderList();
+  $('#listModal').classList.add('on');
+}
+
+function selectPartsForKanji(rec) {
+  if (!G || G.turn !== 'you' || G.busy || G.over) return;
+  if (!canMake(G.you, rec)) return;
+  const need = counter(rec.r);
+  const newSel = new Set();
+  G.you.forEach((p, idx) => {
+    if (p !== '?' && need[p] > 0) {
+      need[p]--;
+      newSel.add(idx);
+    }
+  });
+  let wildLeft = Object.values(need).reduce((a, b) => a + b, 0);
+  if (wildLeft > 0) {
+    G.you.forEach((p, idx) => {
+      if (p === '?' && wildLeft > 0) {
+        wildLeft--;
+        newSel.add(idx);
+      }
+    });
+  }
+  G.sel = newSel;
+  $('#listModal').classList.remove('on');
+  sndSelect(2);
+  render();
+}
+
+function renderList() {
+  const hand = G ? G.you : [];
+  const canSet = new Set(G ? craftable(hand).map(k => k.k) : []);
+  const oaMap = {};
+  if (G) for (const o of oneAway(hand)) oaMap[o.rec.k] = o.missing;
+
+  // このゲームに出る字（プール）だけを出す。プール外の字は「あと1枚」のパーツが山札に無いことがあるため。
+  const rows = G.pool.filter(k => {
+    if (listFilter === 'can') return canSet.has(k.k);
+    if (listFilter === 'one') return k.k in oaMap;
+    if (listFilter === 'mission') return G.mission && G.mission.check(k);
+    if (listFilter === 'todo') return !collection.has(k.k);
+    return true;
+  }).sort((a, b) => {
+    const rank = k => canSet.has(k.k) ? 0 : (k.k in oaMap ? 1 : 2);
+    return rank(a) - rank(b) || b.r.length - a.r.length || a.g - b.g;
+  });
+
+  const sc = $('#listScroll');
+  sc.innerHTML = rows.length ? rows.map(k => {
+    const hc = counter(hand);
+    const chips = k.r.map(p => {
+      const d = getPartDisplay(p);
+      let have = false;
+      if ((hc[p] || 0) > 0) { hc[p]--; have = true; }
+      else if ((hc['?'] || 0) > 0) { hc['?']--; have = true; }
+      return `<span class="pchip ${have ? 'have' : 'miss'}">${d.main}<small>${d.name}</small></span>`;
+    }).join('');
+    const done = collection.has(k.k);
+    const isCan = canSet.has(k.k);
+    const st = isCan ? '<span class="st-can">▶ タップでセット！</span>'
+      : (k.k in oaMap ? `<span class="st-one">あと『${getPartDisplay(oaMap[k.k]).main}』1まい</span>` : '');
+    return `<div class="krow ${isCan ? 'can' : (k.k in oaMap ? 'one' : '')}" data-k="${k.k}">
+      <div class="kk">${k.k}</div>
+      <div class="kmeta">
+        <div class="rd">小${k.g}｜${k.on || '―'}<br>${k.kun || '―'}</div>
+        <div class="st">${done ? '<span class="st-done">★済</span> ' : ''}${st}</div>
+      </div>
+      <div class="part-chips">${chips}</div>
+    </div>`;
+  }).join('') : '<p style="font-size:16px;padding:14px;text-align:center;">がいとうする かんじが ないよ</p>';
+
+  sc.querySelectorAll('.krow.can').forEach(el => {
+    el.onclick = () => {
+      const rec = KANJI.find(x => x.k === el.dataset.k);
+      if (rec) selectPartsForKanji(rec);
+    };
+  });
+  const ln = document.getElementById('listNote');
+  if (ln) ln.textContent = `このゲームに でてくる字：${G.pool.length}字（小${G.grade}まで）`;
+}
+
+/* ================= 漢字ずかん ================= */
+let zukanGrade = 0;
+function openZukan() {
+  zukanGrade = 0;
+  $('#zukanSearch').value = '';
+  $('#zukanDetail').classList.add('hidden');
+  document.querySelectorAll('#zukanFilters .chip').forEach(x => x.classList.toggle('sel', Number(x.dataset.zg) === 0));
+  renderZukan();
+  $('#zukanModal').classList.add('on');
+}
+
+function renderZukan() {
+  const q = $('#zukanSearch').value.trim();
+  const list = KANJI.filter(k => {
+    if (zukanGrade > 0 && k.g !== zukanGrade) return false;
+    if (q) {
+      const hq = toHira(q);
+      if (!k.k.includes(q) && !toHira(k.on).includes(hq) && !toHira(k.kun).includes(hq) && !toHira(k.chant).includes(hq)) return false;
+    }
+    return true;
+  });
+  const gotCount = list.filter(k => collection.has(k.k)).length;
+  const pct = list.length ? Math.round((gotCount / list.length) * 100) : 0;
+  $('#zukanBar').style.width = pct + '%';
+  $('#zukanPct').textContent = `${gotCount} / ${list.length}字 (${pct}%)`;
+
+  const grid = $('#zukanGrid');
+  grid.innerHTML = list.map(k => {
+    const got = collection.has(k.k);
+    return `<div class="zcell ${got ? 'got' : ''}" data-k="${k.k}">
+      <div class="zk">${got ? k.k : '？'}</div>
+      <div class="zg">小${k.g}</div>
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.zcell:not(.got)').forEach(el => {
+    el.onclick = () => {
+      const rec = KANJI.find(x => x.k === el.dataset.k);
+      if (!rec) return;
+      const zd = $('#zukanDetail');
+      zd.classList.remove('hidden');
+      zd.innerHTML = `
+        <div class="bigk locked">？</div>
+        <div class="info">
+          <div style="font-size:15px;font-weight:800;color:#9c5d0c;">小学${rec.g}年生の かんじ　まだ つくってないよ！</div>
+          <div style="font-size:15px;font-weight:700;color:#7a5726;margin-top:4px;">ヒント：パーツ ${rec.r.length}まい ＝ ${rec.r.map(p => getPartDisplay(p).main).join(' ＋ ')}</div>
+        </div>`;
+    };
+  });
+  grid.querySelectorAll('.zcell.got').forEach(el => {
+    el.onclick = () => {
+      const rec = KANJI.find(x => x.k === el.dataset.k);
+      if (!rec) return;
+      const zd = $('#zukanDetail');
+      zd.classList.remove('hidden');
+      zd.innerHTML = `
+        <div class="bigk">${rec.k}</div>
+        <div class="info">
+          <div style="font-size:15px;font-weight:800;color:#9c5d0c;">小学${rec.g}年生　おん：${rec.on || '―'}　くん：${rec.kun || '―'}</div>
+          <div style="font-size:16px;font-weight:800;color:#4a3319;margin:4px 0;">🎵 ${rec.chant}</div>
+          <div style="font-size:14px;color:#7a5726;font-weight:700;">パーツ：${rec.r.map(p => `${getPartDisplay(p).main}(${getPartDisplay(p).name})`).join(' ＋ ')}</div>
+        </div>
+        <button class="sub-btn" id="zukanSpeakBtn">🔊 よみあげ</button>`;
+      $('#zukanSpeakBtn').onclick = () => speakKanji(rec, true);
+      speakKanji(rec, true);
+    };
+  });
+}
+
+/* ================= トップ画面・イベント ================= */
+function renderHome() {
+  const gr = $('#gradeRow');
+  gr.innerHTML = '';
+  // 1年生だけだと1まいの字・2まいの字ばかりで「クラフト」にならないので、1・2年生をひとまとめの最小単位にする
+  for (let g = 2; g <= 6; g++) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (g === selGrade ? ' sel' : '');
+    b.textContent = g === 2 ? '1・2ねんせい' : `${g}ねんせいまで`;
+    b.onclick = () => { selGrade = g; sndSelect(g); renderHome(); };
+    gr.appendChild(b);
+  }
+  $('#modeTurn').classList.toggle('sel', selMode === 'turn');
+  $('#turnPanel').classList.toggle('hidden', selMode !== 'turn');
+  document.querySelectorAll('#turnRow .chip').forEach(c => {
+    c.classList.toggle('sel', Number(c.dataset.turns) === selTurns);
+    c.onclick = () => { selTurns = Number(c.dataset.turns); LS.set('kcg_turns', selTurns); sndSelect(1); renderHome(); };
+  });
+  $('#modeScore').classList.toggle('sel', selMode === 'score');
+  $('#modeCpu').classList.toggle('sel', selMode === 'cpu');
+  $('#modeTime').classList.toggle('sel', selMode === 'time');
+  $('#cpuPanel').classList.toggle('hidden', selMode !== 'cpu');
+
+  document.querySelectorAll('#cpuRow .chip').forEach(c => {
+    c.classList.toggle('sel', c.dataset.cpu === selCpu);
+    c.onclick = () => { selCpu = c.dataset.cpu; sndSelect(1); renderHome(); };
+  });
+
+  document.querySelectorAll('#hintRow .chip').forEach(c => {
+    c.classList.toggle('sel', (c.dataset.hint === 'off') === !!settings.nohint);
+    c.onclick = () => { settings.nohint = c.dataset.hint === 'off'; LS.set('kcg_settings_dx', settings); sndSelect(1); renderHome(); };
+  });
+
+  $('#soundBtn').textContent = settings.sound ? '🔊 こうかおん ON' : '🔇 こうかおん OFF';
+  $('#soundBtn').classList.toggle('active-toggle', settings.sound);
+  $('#voiceBtn').textContent = settings.voice ? '🗣️ よみあげ ON' : '🔇 よみあげ OFF';
+  $('#voiceBtn').classList.toggle('active-toggle', settings.voice);
+  $('#bgmBtn').textContent = settings.bgm ? '🎵 BGM ON' : '🎵 BGM OFF';
+  $('#bgmBtn').classList.toggle('active-toggle', settings.bgm);
+
+  const bestTxt = Object.keys(best).length
+    ? Object.keys(best).sort().map(g => `${parseInt(g)}年${String(g).endsWith('h') ? '🧠' : ''}:${best[g]}点`).join(' / ') : 'なし';
+  const tb = bestTurn[`${selGrade}-${selTurns}` + (settings.nohint ? 'h' : '')];
+  $('#homeInfo').innerHTML = `
+    <span>📚 ずかん <b>${collection.size}</b> / ${KANJI.length}字</span>
+    <span>｜</span>
+    <span>🎯 ${selTurns}ターン(${selGrade === 2 ? '1・2' : selGrade}年)ベスト：${tb ? tb + '点' : 'なし'}</span>
+    <span>｜</span>
+    <span>♾ むげんベスト：${bestTxt}</span>
+    <span>｜</span>
+    <span>🤖 CPU戦績：${cpuWins.win}勝${cpuWins.lose}敗</span>`;
+}
+
+$('#modeTurn').onclick = () => { selMode = 'turn'; sndSelect(1); renderHome(); };
+$('#modeScore').onclick = () => { selMode = 'score'; sndSelect(1); renderHome(); };
+$('#modeCpu').onclick = () => { selMode = 'cpu'; sndSelect(2); renderHome(); };
+$('#modeTime').onclick = () => { selMode = 'time'; sndSelect(3); renderHome(); };
+$('#startBtn').onclick = () => { sndCraft(false); newGame(); };
+
+$('#soundBtn').onclick = () => { settings.sound = !settings.sound; LS.set('kcg_settings_dx', settings); renderHome(); if (settings.sound) sndDraw(); };
+$('#voiceBtn').onclick = () => { settings.voice = !settings.voice; LS.set('kcg_settings_dx', settings); renderHome(); };
+$('#inGameVoiceBtn').onclick = () => { settings.voice = !settings.voice; LS.set('kcg_settings_dx', settings); renderTopBar(); };
+$('#bgmBtn').onclick = () => { settings.bgm = !settings.bgm; LS.set('kcg_settings_dx', settings); updateBGM(); renderHome(); };
+
+$('#howtoBtn').onclick = () => $('#howtoModal').classList.add('on');
+$('#howtoClose').onclick = () => $('#howtoModal').classList.remove('on');
+$('#zukanBtn').onclick = openZukan;
+$('#topBtn').onclick = () => { location.href = '../index.html'; };
+$('#zukanClose').onclick = () => $('#zukanModal').classList.remove('on');
+$('#zukanSearch').oninput = renderZukan;
+document.querySelectorAll('#zukanFilters .chip').forEach(c => c.onclick = () => {
+  zukanGrade = Number(c.dataset.zg);
+  document.querySelectorAll('#zukanFilters .chip').forEach(x => x.classList.toggle('sel', x === c));
+  renderZukan();
+});
+
+$('#listBtn').onclick = openList;
+$('#listClose').onclick = () => $('#listModal').classList.remove('on');
+document.querySelectorAll('#listFilters .chip').forEach(c => c.onclick = () => {
+  listFilter = c.dataset.f;
+  document.querySelectorAll('#listFilters .chip').forEach(x => x.classList.toggle('sel', x === c));
+  renderList();
+});
+
+$('#craftBtn').onclick = () => {
+  if (!G || G.over || G.turn !== 'you' || G.busy) return;
+  const m = matchingRecipes();
+  if (m.length === 1) { doCraft('you', m[0].k); return; }
+  if (!G.noHint) return;
+  if (m.length > 1) { G.choices = m.map(k => k.k); sndSelect(2); render(); return; }
+  // ヒントなし：あてはまる かんじが ない → コンボだけ きれる（とくてんは へらさない）
+  G.combo = 0; G.choices = null; sndDiscard();
+  $('#fieldInner').innerHTML = '<div class="wait-msg">😮 あれ？ その くみあわせの かんじは ないみたい。パーツを かえてみよう！</div>';
+  render();
+};
+$('#discardBtn').onclick = () => {
+  if (!G || G.over || G.turn !== 'you' || G.busy) return;
+  const max = G.mode === 'cpu' ? 1 : 3;
+  if (G.sel.size >= 1 && G.sel.size <= max) doDiscard('you', [...G.sel]);
+};
+$('#sortBtn').onclick = sortHand;
+$('#mulliganBtn').onclick = doMulligan;
+$('#quitBtn').onclick = () => {
+  if (!G || G.over) return;
+  if (quitTimer) { finishGame(); return; }
+  const b = $('#quitBtn');
+  b.textContent = 'ほんとうに おわる？'; b.classList.add('active-toggle');
+  quitTimer = setTimeout(resetQuitBtn, 3000);
+};
+$('#againBtn').onclick = () => { $('#resultModal').classList.remove('on'); newGame(); };
+$('#backBtn').onclick = () => {
+  // 漢字クラフトの新しいスタート画面へもどる
+  location.href = '../index.html';
+};
+
+renderHome();
+
+// BGMは ページをひらいた直後は ブラウザの きまりで なれない → さいしょの タップで スタート
+document.addEventListener('pointerdown', () => { if (settings.bgm && !bgmTimer) updateBGM(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { try { window.speechSynthesis.cancel(); } catch (e) {} } });
+// はじめて あそぶ ときは「あそびかた」を じどうで ひらく
+if (!LS.get('kcg_seen_howto', false)) { $('#howtoModal').classList.add('on'); LS.set('kcg_seen_howto', true); }
+</script>
+</body>
+</html>

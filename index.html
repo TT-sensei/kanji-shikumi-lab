@@ -26,14 +26,35 @@
         <div id="totalProgress"></div>
       </div>
     </div>
-    <div class="grade-grid" id="gradeGrid"></div>
-    <div class="top-sub">
-      <button class="subbtn" id="btnParts">🧩 パーツずかん</button>
-      <button class="subbtn" id="btnLearn">🎴 パーツ・部首クイズ</button>
-      <button class="subbtn" id="btnSources">📖 出典・ライセンス</button>
-      <button class="subbtn" id="btnExport">💾 きろくを 保存</button>
-      <button class="subbtn" id="btnImport">📂 きろくを 読む</button>
-      <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+    <div class="guide-bar" id="topGuideBar">
+      <img id="topGuideImg" src="https://tt-sensei.github.io/navi-character-/assets/web/characters/kai/expressions/01-normal-smile.webp" alt="ナビキャラ">
+      <div class="guide-line" id="topGuideLine">バトルで あそぶ？ パズルで まなぶ？ どっちから いく？</div>
+    </div>
+    <div class="enter-grid">
+      <a class="enter-card battle" href="battle/index.html">
+        <span class="enter-icon">⚔️</span>
+        <span class="enter-name">クラフトバトル！</span>
+        <span class="enter-desc">カードで あそんで、かんじを クラフト！</span>
+        <span class="enter-sub">ターンアタック ・ むげん ・ CPUたいせん ・ 60びょう</span>
+      </a>
+      <button class="enter-card puzzle" id="btnPuzzle" type="button">
+        <span class="enter-icon">🧩</span>
+        <span class="enter-name">クラフトパズル！</span>
+        <span class="enter-desc">パーツに 分けて、しくみから おぼえる</span>
+        <span class="enter-sub">ぶんかい ・ くみたて ・ こうぞう ・ ぶしゅ</span>
+      </button>
+    </div>
+    <div id="puzzleArea" class="hidden">
+      <h2 class="section-title">がくねんを えらんでね</h2>
+      <div class="grade-grid" id="gradeGrid"></div>
+      <div class="top-sub">
+        <button class="subbtn" id="btnParts">🧩 パーツずかん</button>
+        <button class="subbtn" id="btnLearn">🎴 パーツ・部首クイズ</button>
+        <button class="subbtn" id="btnSources">📖 出典・ライセンス</button>
+        <button class="subbtn" id="btnExport">💾 きろくを 保存</button>
+        <button class="subbtn" id="btnImport">📂 きろくを 読む</button>
+        <input type="file" id="fileImport" accept="application/json,.json" class="hidden">
+      </div>
     </div>
   </section>
 
