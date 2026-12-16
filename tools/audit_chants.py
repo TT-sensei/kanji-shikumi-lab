@@ -57,13 +57,13 @@ def names_for(comp):
 def token_labels(token):
     token = token.strip("、。・")
     found = set()
-    for label, aliases in NAME_MAP.items():
+    for aliases in NAME_MAP.values():
         for alias in aliases:
             if token == alias or any(token == alias + suffix for suffix in PARTICLES):
-                found.add(label)
+                found.add(alias)
             if alias in EXTRA_ENDINGS:
                 if any(token == alias + ending for ending in EXTRA_ENDINGS[alias]):
-                    found.add(label)
+                    found.add(alias)
     return found
 
 def ordered_match(expected, hits):
