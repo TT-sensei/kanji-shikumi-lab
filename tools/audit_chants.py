@@ -39,6 +39,48 @@ NAME_MAP = {
  "勹":["つつみがまえ","ク","く"], "凵":["うけばこ","うつわ"], "阝":[],  # 位置で変わる（下の names_for）
 }
 
+# よく使われる部品名の読み・子ども向けの呼び方を追加。
+# 未確認の字形は推測で埋めず、辞書未登録として残す。
+EXTRA_NAME_MAP = {
+    "化": ["ばけ"], "气": ["きがまえ", "き"], "穴": ["あな"],
+    "交": ["まじわる"], "早": ["はや", "はやい"], "可": ["か"],
+    "斗": ["と"], "豕": ["ぶた"], "毎": ["まい"], "舌": ["した"],
+    "彦": ["ひこ"], "孝": ["こう"], "廾": ["ふたつのて"],
+    "市": ["いち"], "氏": ["うじ"], "至": ["いたる"],
+    "巴": ["ともえ"], "良": ["よい"], "用": ["よう"],
+    "合": ["あう"], "豆": ["まめ"], "兄": ["あに"],
+    "主": ["ぬし"], "百": ["ひゃく"], "首": ["くび"],
+    "舟": ["ふね"], "井": ["いど"], "衤": ["ころもへん"],
+    "忄": ["りっしんべん"], "氺": ["したみず"],
+    "犭": ["けものへん"], "丬": ["しょうへん"],
+    "匚": ["はこがまえ"], "癶": ["はつがしら"],
+    "亍": ["ちょく"], "丷": ["ハ"], "几": ["つくえ"],
+    "少": ["すこし"], "尺": ["しゃく"], "云": ["うん"],
+    "元": ["もと"], "北": ["きた"], "羽": ["はね"],
+    "生": ["うまれる"], "曲": ["まがる"], "正": ["ただしい"],
+    "直": ["なおす"], "重": ["おもい"], "川": ["かわ"],
+    "支": ["ささえる"], "成": ["なる"], "丸": ["まる"],
+    "谷": ["たに"], "冊": ["さつ"], "臣": ["しん"],
+    "千": ["せん"], "売": ["うる"], "楽": ["たのしい"],
+    "足": ["あし"], "本": ["ほん"], "手": ["て"],
+    "文": ["ぶん"], "四": ["よん"], "右": ["みぎ"],
+    "左": ["ひだり"], "入": ["いる"], "魚": ["さかな", "うお"],
+    "酉": ["とり"], "馬": ["うま"], "母": ["はは"],
+    "巳": ["へび"], "走": ["はしる"], "及": ["およぶ"],
+    "求": ["もとめる"], "与": ["あたえる"], "者": ["もの"],
+    "束": ["たば"], "長": ["ながい"], "皮": ["かわ"],
+    "疒": ["やまいだれ"], "央": ["なか"], "友": ["とも"],
+    "臼": ["うす"], "我": ["われ"], "了": ["おわる"],
+    "京": ["きょう"], "祭": ["まつり"], "広": ["ひろい"],
+    "再": ["ふたたび"], "同": ["おなじ"], "司": ["つかさ"],
+    "身": ["み"], "爿": ["しょうへん"], "商": ["あきなう"],
+    "卯": ["う"], "品": ["しな"], "必": ["かならず"],
+    "従": ["したがう"], "倉": ["くら"], "朝": ["あさ"],
+    "不": ["ふ"], "表": ["おもて"], "垂": ["たれる"]
+}
+for label, aliases in EXTRA_NAME_MAP.items():
+    NAME_MAP.setdefault(label, []).extend(aliases)
+
 # 子ども向けの言い換え。元の部品名と意味・形が対応する表現だけを追加する。
 NAME_MAP["一"] = list(dict.fromkeys(NAME_MAP["一"] + ["よこ"]))
 NAME_MAP["冖"] = list(dict.fromkeys(NAME_MAP["冖"] + ["ぼうし"]))
@@ -145,16 +187,18 @@ def main():
             compact_expected = compress_repeated_components(comps, expected, chant)
             compact_match, compact_positions = ordered_match(compact_expected, hits) if compact_expected else (0, ())
 
-            full = not missing and matched == len(expected)
-            compact_full = not missing and compact_match == len(compact_expected)
+            if missing:
+                continue
+            full = matched == len(expected)
+            compact_full = compact_match == len(compact_expected)
             if full or compact_full:
                 complete.append((grade, kanji))
             elif matched or compact_match:
-                partial.append((grade, kanji, matched, len(known_expected), missing, chant))
-                if not missing and len(hits) >= len(expected):
+                partial.append((grade, kanji, max(matched, compact_match), len(expected), [], chant))
+                if len(hits) >= len(expected):
                     order_candidates.append((grade, kanji, chant))
             else:
-                no_hits.append((grade, kanji, missing, chant))
+                no_hits.append((grade, kanji, [], chant))
 
     print(f"対象漢字: {total}字")
     print(f"分解データが1部品の漢字: {single}字")
