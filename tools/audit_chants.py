@@ -94,9 +94,9 @@ def names_for(comp):
     label = comp.get("label", "")
     if label == "阝":
         alias = "おおざと" if comp.get("pos") == "right" else "こざと"
-        return [(label, alias)]
+        return {(label, alias)}
     aliases = NAME_MAP.get(label)
-    return [(label, alias) for alias in aliases] if aliases is not None else None
+    return {(label, alias) for alias in aliases} if aliases is not None else None
 
 def token_labels(token):
     token = token.strip("、。・")
