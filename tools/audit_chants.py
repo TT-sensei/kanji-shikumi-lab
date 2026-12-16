@@ -1,13 +1,13 @@
-# 唱え歌と分解データの照合スクリプト
-# 「部品を並べる型」の唱え歌について、部品名の並びが分解データと一致するか点検する。
-# 自由な歌（休・林のような形と意味で歌うもの）は対象外として数える。
-# 使い方: python3 tools/audit_chants.py （data/ と original/ を読むだけ。書き換えはしない）
+# 唱え歌と分解データの照合スクリプト（誤検出を減らした診断版）
+# 部品名が唱え方に明示されているかを調べる補助ツール。
+# 位置・形・意味による説明は機械判定できないため、「不一致＝誤り」と断定しない。
+# 使い方: python3 tools/audit_chants.py
 import json
 from pathlib import Path
+from collections import Counter
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# 部品の表示名（label）→ 唱え歌での呼び名の候補
 NAME_MAP = {
  "口":["くち"], "一":["いち"], "木":["き"], "日":["ひ"], "人":["ひと"], "イ":["ひと","にんべん"],
  "ノ":["の","ノ"], "土":["つち"], "氵":["さんずい"], "糸":["いと"], "言":["こと","げん","ごん","ごんべん"],
@@ -38,51 +38,146 @@ NAME_MAP = {
  "弋":["しきがまえ","よく"], "廴":["えんにょう"], "中":["なか"], "雨":["あめ"], "ト":["ト","と","ぼく"],
  "勹":["つつみがまえ","ク","く"], "凵":["うけばこ","うつわ"], "阝":[],  # 位置で変わる（下の names_for）
 }
-PARTICLES = ["", "に", "が", "の", "と", "で", "は", "も", "へ", "から", "や", "ので"]
-ALL_NAMES = sorted({n for v in NAME_MAP.values() for n in v} | {"こざと", "おおざと", "にくづき"}, key=len, reverse=True)
+
+# 子ども向けの言い換え。元の部品名と意味・形が対応する表現だけを追加する。
+NAME_MAP["一"] = list(dict.fromkeys(NAME_MAP["一"] + ["よこ"]))
+NAME_MAP["冖"] = list(dict.fromkeys(NAME_MAP["冖"] + ["ぼうし"]))
+NAME_MAP["大"] = list(dict.fromkeys(NAME_MAP["大"] + ["おおきな"]))
+
+PARTICLES = ["", "に", "が", "の", "と", "で", "は", "も", "へ", "から", "や", "ので", "を", "には", "では"]
+EXTRA_ENDINGS = {"おお": {"きな", "きく", "きい"}, "おおきな": {""}}
+REPEAT_MARKERS = ("ふたつずつ", "二つずつ", "2つずつ", "ふたつ", "二つ", "2つ")
 
 def names_for(comp):
-    if comp["label"] == "阝":
-        return ["おおざと"] if comp["pos"] == "right" else ["こざと"]
-    return NAME_MAP.get(comp["label"])
+    label = comp.get("label", "")
+    if label == "阝":
+        return ["おおざと"] if comp.get("pos") == "right" else ["こざと"]
+    return NAME_MAP.get(label)
 
-def match_token(tok):
-    # トークンの先頭が部品名に一致すれば、その部品名を返す（助詞がくっついた形も可）
-    for n in ALL_NAMES:
-        if tok.startswith(n) and tok[len(n):] in PARTICLES:
-            return n
-    return None
+def token_labels(token):
+    token = token.strip("、。・")
+    found = set()
+    for label, aliases in NAME_MAP.items():
+        for alias in aliases:
+            if token == alias or any(token == alias + suffix for suffix in PARTICLES):
+                found.add(label)
+            if alias in EXTRA_ENDINGS:
+                if any(token == alias + ending for ending in EXTRA_ENDINGS[alias]):
+                    found.add(label)
+    return found
+
+def ordered_match(expected, hits):
+    # hits は (token_index, token_text, labels) の配列。
+    # 余分な説明語（「なかに」「したに」など）は無視し、部品の順序だけを照合する。
+    from functools import lru_cache
+    @lru_cache(None)
+    def solve(ci, hi):
+        if ci >= len(expected):
+            return ()
+        best = solve(ci + 1, hi)  # この部品は歌で明示されていない
+        for j in range(hi, len(hits)):
+            if expected[ci] and expected[ci].intersection(hits[j][2]):
+                candidate = (j,) + solve(ci + 1, j + 1)
+                if len(candidate) > len(best):
+                    best = candidate
+        return best
+    matched = solve(0, 0)
+    return len(matched), matched
+
+def expected_names(comps):
+    return [names_for(c) for c in comps]
+
+def compress_repeated_components(comps, expected, chant):
+    # 「ふたつずつ」などの明示があり、同じ部品が複数回現れる場合だけ、
+    # 反復を一度の言及にまとめた歌も照合対象にする。
+    if not any(marker in chant for marker in REPEAT_MARKERS):
+        return expected
+    labels = [c.get("label", "") for c in comps]
+    counts = Counter(labels)
+    if not any(v > 1 for v in counts.values()):
+        return expected
+    seen, reduced = set(), []
+    for label, names in zip(labels, expected):
+        if label not in seen:
+            reduced.append(names)
+            seen.add(label)
+    return reduced
 
 def main():
-    ok, mismatch, poetic, unmapped = [], [], [], []
-    for g in range(1, 7):
-        data = json.loads((ROOT / f"data/kanji{g}.json").read_text(encoding="utf-8"))
-        text = json.loads((ROOT / f"original/text{g}.json").read_text(encoding="utf-8"))
-        for r in data:
-            comps = r["components"]
+    total = 0
+    single = 0
+    multi = 0
+    complete = []
+    partial = []
+    no_hits = []
+    unmapped_kanji = set()
+    unmapped_labels = Counter()
+    order_candidates = []
+
+    for grade in range(1, 7):
+        data_path = ROOT / f"data/kanji{grade}.json"
+        text_path = ROOT / f"original/text{grade}.json"
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+        texts = json.loads(text_path.read_text(encoding="utf-8"))
+
+        for row in data:
+            total += 1
+            kanji = row["kanji"]
+            comps = row.get("components", [])
             if len(comps) < 2:
+                single += 1
                 continue
-            exp = [names_for(c) for c in comps]
-            if any(e is None for e in exp):
-                unmapped.append((g, r["kanji"])); continue
-            chant = text[r["kanji"]]["chant"]
-            got = [m for t in chant.split(" ") if (m := match_token(t))]
-            if len(got) < 2:
-                poetic.append((g, r["kanji"])); continue
-            def seq_ok(seq):
-                return len(seq) == len(comps) and all(seq[i] in exp[i] for i in range(len(comps)))
-            if seq_ok(got) or (len(got) == len(comps) + 1 and seq_ok(got[:-1])):
-                ok.append((g, r["kanji"]))
-            elif len(got) >= 2:
-                mismatch.append((g, r["kanji"], [e[0] for e in exp], got, chant))
+            multi += 1
+            expected = expected_names(comps)
+            missing = [c.get("label", "") for c, names in zip(comps, expected) if names is None]
+            if missing:
+                unmapped_kanji.add((grade, kanji))
+                unmapped_labels.update(missing)
+
+            chant = texts.get(kanji, {}).get("chant", "")
+            tokens = chant.split()
+            hits = [(i, token, token_labels(token)) for i, token in enumerate(tokens)]
+            hits = [h for h in hits if h[2]]
+
+            # 名前表にない部品がある字は、既知部品だけの一致で全体一致と誤認しない。
+            known_expected = [names for names in expected if names is not None]
+            matched, positions = ordered_match(known_expected, hits) if known_expected else (0, ())
+            compact_expected = compress_repeated_components(comps, expected, chant)
+            compact_match, compact_positions = ordered_match(compact_expected, hits) if compact_expected else (0, ())
+
+            full = not missing and matched == len(expected)
+            compact_full = not missing and compact_match == len(compact_expected)
+            if full or compact_full:
+                complete.append((grade, kanji))
+            elif matched or compact_match:
+                partial.append((grade, kanji, matched, len(known_expected), missing, chant))
+                if not missing and len(hits) >= len(expected):
+                    order_candidates.append((grade, kanji, chant))
             else:
-                poetic.append((g, r["kanji"]))
-    print(f"照合できた（一致）: {len(ok)}字")
-    print(f"要確認（並べ上げ型で不一致の疑い）: {len(mismatch)}字")
-    for g, k, e, got, ch in mismatch:
-        print(f"  G{g} {k}: 分解={e} 歌の部品列={got} 歌={ch}")
-    print(f"対象外（自由な歌）: {len(poetic)}字")
-    print(f"対象外（名前表にない部品を含む）: {len(unmapped)}字")
+                no_hits.append((grade, kanji, missing, chant))
+
+    print(f"対象漢字: {total}字")
+    print(f"分解データが1部品の漢字: {single}字")
+    print(f"複数部品に分解された漢字: {multi}字")
+    print(f"部品名を順番に確認できた: {len(complete)}字")
+    print(f"一部の部品名だけ確認できた: {len(partial)}字")
+    print(f"部品名が歌に明示されていない: {len(no_hits)}字")
+    print(f"部品名の辞書未登録がある漢字: {len(unmapped_kanji)}字")
+    print(f"辞書未登録の部品名: {len(unmapped_labels)}種類")
+    if unmapped_labels:
+        print("  " + " / ".join(f"{name}({count})" for name, count in unmapped_labels.most_common()))
+    print()
+    print("【一部確認できた漢字：人による確認候補】")
+    for grade, kanji, matched, known, missing, chant in partial:
+        suffix = f" / 未登録部品={','.join(missing)}" if missing else ""
+        print(f"  G{grade} {kanji}: {matched}/{known}部品を確認{suffix} / {chant}")
+    print()
+    print("【部品名はそろっているが順序に注意したい候補】")
+    for grade, kanji, chant in order_candidates:
+        print(f"  G{grade} {kanji}: {chant}")
+    print()
+    print("※「一部確認」「歌に明示されていない」は誤りの断定ではありません。")
+    print("※位置・形・意味を説明する歌は、部品名の一致だけでは判定できません。")
 
 if __name__ == "__main__":
     main()
