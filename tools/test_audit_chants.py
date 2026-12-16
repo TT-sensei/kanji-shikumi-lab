@@ -45,6 +45,18 @@ class ChantAuditTests(unittest.TestCase):
         compact = compress_repeated_components(comps, expected, "ゆみと にすいが ふたつずつで よわい")
         self.assertEqual(len(compact), 2)
 
+    def test_three_identical_parts_use_three_count(self):
+        comps = [{"label": "一"}, {"label": "一"}, {"label": "一"}]
+        expected = [names_for(c) for c in comps]
+        compact = compress_repeated_components(comps, expected, "よこぼう みっつ さん")
+        self.assertEqual(len(compact), 1)
+
+    def test_repeat_count_must_match_component_count(self):
+        comps = [{"label": "一"}, {"label": "一"}, {"label": "一"}]
+        expected = [names_for(c) for c in comps]
+        compact = compress_repeated_components(comps, expected, "よこぼう ふたつ さん")
+        self.assertEqual(len(compact), 3)
+
     def test_unknown_component_is_not_guessed(self):
         self.assertIsNone(names_for({"label": "未知の部品"}))
 
