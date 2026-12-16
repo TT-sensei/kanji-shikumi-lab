@@ -76,7 +76,18 @@ EXTRA_NAME_MAP = {
     "身": ["み"], "爿": ["しょうへん"], "商": ["あきなう"],
     "卯": ["う"], "品": ["しな"], "必": ["かならず"],
     "従": ["したがう"], "倉": ["くら"], "朝": ["あさ"],
-    "不": ["ふ"], "表": ["おもて"], "垂": ["たれる"]
+    "不": ["ふ"], "表": ["おもて"], "垂": ["たれる"],
+    "立": ["たちあがって"], "灬": ["ちいさい"], "日": ["おひさま"],
+    "夕": ["ゆうがた"], "頁": ["ページ"], "己": ["じぶん"],
+    "廾": ["ふたつの", "にじゅうあし"], "食": ["たべる", "しょくへん"],
+    "良": ["よいもの"], "舟": ["ふねへん"], "乚": ["ぐいっ"],
+    "罒": ["あみ"], "丬": ["ひだりむき"], "隹": ["ふるどり"],
+    "求": ["もとめ"], "反": ["はん"], "少": ["すくない"],
+    "楽": ["らく"], "央": ["まんなか"], "了": ["りょう"],
+    "生": ["せい"], "井": ["い"], "商": ["あきない"],
+    "束": ["たばねて"], "王": ["おうさま"], "工": ["こうさく"],
+    "ノ": ["ひとしずく"], "者": ["もの"], "气": ["いき"],
+    "力": ["ちからもち"]
 }
 for label, aliases in EXTRA_NAME_MAP.items():
     NAME_MAP.setdefault(label, []).extend(aliases)
@@ -86,9 +97,9 @@ NAME_MAP["一"] = list(dict.fromkeys(NAME_MAP["一"] + ["よこ"]))
 NAME_MAP["冖"] = list(dict.fromkeys(NAME_MAP["冖"] + ["ぼうし"]))
 NAME_MAP["大"] = list(dict.fromkeys(NAME_MAP["大"] + ["おおきな"]))
 
-PARTICLES = ["", "に", "が", "の", "と", "で", "は", "も", "へ", "から", "や", "ので", "を", "には", "では"]
+PARTICLES = ["", "に", "が", "の", "と", "で", "は", "も", "へ", "から", "や", "ので", "を", "には", "では", "て"]
 EXTRA_ENDINGS = {"おお": {"きな", "きく", "きい"}, "おおきな": {""}}
-REPEAT_MARKERS = ("ふたつずつ", "二つずつ", "2つずつ", "ふたつ", "二つ", "2つ")
+REPEAT_COUNTS = {"ふたつずつ": 2, "二つずつ": 2, "2つずつ": 2, "ふたつ": 2, "二つ": 2, "2つ": 2, "みっつ": 3, "三つ": 3, "3つ": 3, "よっつ": 4, "四つ": 4, "4つ": 4}
 
 def names_for(comp):
     label = comp.get("label", "")
@@ -135,19 +146,21 @@ def expected_names(comps):
     return [names_for(c) for c in comps]
 
 def compress_repeated_components(comps, expected, chant):
-    # 「ふたつずつ」などの明示があり、同じ部品が複数回現れる場合だけ、
+    # 「ふたつ」「みっつ」などの数が明示され、同じ部品の個数と合う場合だけ、
     # 反復を一度の言及にまとめた歌も照合対象にする。
-    if not any(marker in chant for marker in REPEAT_MARKERS):
+    count = next((n for marker, n in REPEAT_COUNTS.items() if marker in chant), None)
+    if count is None:
         return expected
     labels = [c.get("label", "") for c in comps]
     counts = Counter(labels)
-    if not any(v > 1 for v in counts.values()):
+    if not any(v == count for v in counts.values() if v > 1):
         return expected
     seen, reduced = set(), []
     for label, names in zip(labels, expected):
-        if label not in seen:
-            reduced.append(names)
-            seen.add(label)
+        if counts[label] == count and label in seen:
+            continue
+        reduced.append(names)
+        seen.add(label)
     return reduced
 
 def main():
