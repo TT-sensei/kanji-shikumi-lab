@@ -93,19 +93,24 @@ REPEAT_MARKERS = ("ふたつずつ", "二つずつ", "2つずつ", "ふたつ", 
 def names_for(comp):
     label = comp.get("label", "")
     if label == "阝":
-        return ["おおざと"] if comp.get("pos") == "right" else ["こざと"]
-    return NAME_MAP.get(label)
+        alias = "おおざと" if comp.get("pos") == "right" else "こざと"
+        return [(label, alias)]
+    aliases = NAME_MAP.get(label)
+    return [(label, alias) for alias in aliases] if aliases is not None else None
 
 def token_labels(token):
     token = token.strip("、。・")
     found = set()
-    for aliases in NAME_MAP.values():
+    for label, aliases in NAME_MAP.items():
         for alias in aliases:
             if token == alias or any(token == alias + suffix for suffix in PARTICLES):
-                found.add(alias)
+                found.add((label, alias))
             if alias in EXTRA_ENDINGS:
                 if any(token == alias + ending for ending in EXTRA_ENDINGS[alias]):
-                    found.add(alias)
+                    found.add((label, alias))
+    for alias in ("おおざと", "こざと"):
+        if token == alias or any(token == alias + suffix for suffix in PARTICLES):
+            found.add(("阝", alias))
     return found
 
 def ordered_match(expected, hits):
